@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "titel": "Die Nebelinsel",
+    "autor": "Erfundene Beispielgeschichte (Platzhalter)",
+    "untertitel": "Wähle deinen Weg!",
+    "schluss": "Das Licht des Leuchtturms strahlt wieder über das Meer. Mira hat gelernt, dass Mut allein nicht reicht: Man braucht Vorbereitung, Vertrauen und Freunde, die einem helfen.\n\nDies war nur eine erfundene Beispielgeschichte. Ersetze die Datei story.json durch deine eigene Geschichte zum Roman (siehe STORY_FORMAT.md)."
+  },
+  "kapitel": [
+    {
+      "nr": 1,
+      "titel": "Die alte Karte",
+      "lektion": "Mira lebt in einem kleinen Fischerdorf. Als sie auf dem Dachboden eine alte Karte findet, beginnt ihr Abenteuer.\n\nAchte in diesem Kapitel darauf: Gute Entscheidungen beginnen oft mit guter Vorbereitung."
+    },
+    {
+      "nr": 2,
+      "titel": "Der Nebelwald",
+      "lektion": "Im Nebel sieht man nicht weit. In diesem Kapitel geht es darum, anderen zu vertrauen, wenn man selbst nicht mehr weiterweiss."
+    },
+    {
+      "nr": 3,
+      "titel": "Der Leuchtturm",
+      "lektion": "Am Ziel braucht es Mut. Aber niemand muss alles allein schaffen."
+    }
+  ],
+  "start": "k1s1",
+  "szenen": [
+    {
+      "id": "k1s1",
+      "kapitel": 1,
+      "text": "Auf dem Dachboden deiner Grossmutter findest du eine alte Karte. Sie zeigt eine Insel, die auf keiner anderen Karte zu sehen ist: die Nebelinsel. Ein rotes X markiert einen alten Leuchtturm.\n\nUnten auf der Karte steht in krakeliger Schrift: «Nur wer vorbereitet ist, findet den Weg.»",
+      "bild": "bilder/beispiel-karte.svg",
+      "choices": [
+        { "text": "Du packst Laterne, Seil und Proviant ein.", "next": "k1s2" },
+        { "text": "Du rennst sofort los – Vorbereitung ist langweilig.", "gameOver": "Im Buch packt Mira zuerst ihren Rucksack. Ohne Laterne hätte sie sich in der Nacht auf der Insel verirrt – genau davor warnt der Satz auf der Karte." },
+        { "text": "Du legst die Karte zurück und vergisst sie.", "gameOver": "Im Buch lässt die Karte Mira nicht mehr los. Ihre Neugier ist der Anfang der ganzen Geschichte." }
+      ]
+    },
+    {
+      "id": "k1s2",
+      "kapitel": 1,
+      "text": "Am Hafen liegt nur noch ein Boot: das kleine Ruderboot des alten Fischers Tomas. Er mustert dich und brummt: «Zur Nebelinsel? Da fährt keiner freiwillig hin.»",
+      "choices": [
+        { "text": "Du erzählst Tomas ehrlich von der Karte.", "next": "k2s1" },
+        { "text": "Du nimmst das Boot heimlich, während Tomas schläft.", "gameOver": "Im Buch bittet Mira Tomas ehrlich um Hilfe. Er kennt die Strömungen – allein wäre sie nie heil über das Riff gekommen." }
+      ]
+    },
+    {
+      "id": "k2s1",
+      "kapitel": 2,
+      "text": "Tomas bringt dich zur Insel und verspricht, bei Sonnenaufgang zurückzukommen. Vor dir liegt der Nebelwald. Der Nebel ist so dicht, dass du kaum deine eigenen Hände siehst.\n\nDa hörst du ein leises Pfeifen. Auf einem Baumstumpf sitzt ein Junge.",
+      "choices": [
+        { "text": "Du sprichst den Jungen an.", "next": "k2s2" },
+        { "text": "Du läufst einfach geradeaus in den Nebel.", "gameOver": "Im Buch spricht Mira den Jungen an. Wer im Nebelwald geradeaus läuft, geht im Kreis – das erfährt sie später von ihm." },
+        { "text": "Du versteckst dich und wartest, bis der Nebel weg ist.", "gameOver": "Im Buch wartet Mira nicht ab. Bis sich der Nebel hebt, wäre es Nacht geworden." }
+      ]
+    },
+    {
+      "id": "k2s2",
+      "kapitel": 2,
+      "text": "Der Junge heisst Fynn und lebt mit seiner Familie auf der Insel. «Den Weg zum Leuchtturm finde ich mit geschlossenen Augen», sagt er. «Aber zuerst muss ich meine Ziege einfangen. Hilfst du mir?»",
+      "choices": [
+        { "text": "Du hilfst Fynn, die Ziege einzufangen.", "next": "k3s1" },
+        { "text": "Du verlangst, dass er dir zuerst den Weg zeigt.", "gameOver": "Im Buch hilft Mira, ohne zu verhandeln. Dadurch merkt Fynn, dass er ihr vertrauen kann – und zeigt ihr den geheimen Pfad." }
+      ]
+    },
+    {
+      "id": "k3s1",
+      "kapitel": 3,
+      "text": "Mit Fynns Hilfe erreichst du den Leuchtturm. Die Tür klemmt, die Treppe ist alt, und oben ist das Licht seit Jahren erloschen.\n\nDraussen zieht ein Sturm auf – und irgendwo auf dem Meer ist Tomas mit seinem Boot unterwegs.",
+      "bild": "bilder/beispiel-leuchtturm.svg",
+      "choices": [
+        { "text": "Ihr steigt gemeinsam hoch und zündet die Lampe an.", "next": "k3s2" },
+        { "text": "Du kletterst allein hoch, Fynn soll unten warten.", "gameOver": "Im Buch gehen Mira und Fynn zusammen. Eine Stufe bricht ein – nur weil Fynn sie festhält, stürzt Mira nicht ab." },
+        { "text": "Ihr kehrt um, der Sturm ist zu gefährlich.", "gameOver": "Im Buch kehren die beiden nicht um. Ohne das Licht hätte Tomas im Sturm den Weg zur Insel nicht gefunden." }
+      ]
+    },
+    {
+      "id": "k3s2",
+      "kapitel": 3,
+      "text": "Das Licht flackert, dann strahlt es hell über das Meer. Kurz darauf gleitet ein kleines Boot sicher in die Bucht. Tomas winkt dir zu.\n\nFynn grinst: «Siehst du? Zusammen klappt es.»"
+    }
+  ],
+  "quiz": [
+    {
+      "frage": "Was findet Mira auf dem Dachboden?",
+      "antworten": ["Einen Kompass", "Eine alte Karte", "Einen Schlüssel"],
+      "richtig": 1
+    },
+    {
+      "frage": "Wer hilft Mira, den Weg durch den Nebelwald zu finden?",
+      "antworten": ["Der Fischer Tomas", "Ihre Grossmutter", "Der Junge Fynn"],
+      "richtig": 2
+    }
+  ]
+}

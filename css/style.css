@@ -1,0 +1,855 @@
+/* ==========================================================================
+   Wähle deinen Weg – Stil im Pixel-/Block-Look
+   Alle Grafiken sind eigene Pixel-Art (img/) oder reines CSS.
+   ========================================================================== */
+
+/* ---------- Schriften (lokal, SIL Open Font License, siehe fonts/) ---------- */
+@font-face {
+  font-family: 'Press Start 2P';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/press-start-2p-latin-400-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Press Start 2P';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/press-start-2p-latin-ext-400-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'VT323';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/vt323-latin-400-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'VT323';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/vt323-latin-ext-400-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ---------- Variablen: hier lässt sich das Aussehen anpassen ---------- */
+:root {
+  --font-pixel: 'Press Start 2P', ui-monospace, 'Courier New', monospace;
+  --font-text: 'VT323', ui-monospace, 'Courier New', monospace;
+  /* Schrift der Antwort-Buttons. Für längere Sätze ist VT323 besser lesbar.
+     Wer auch hier Press Start 2P will: var(--font-pixel) eintragen. */
+  --font-choice: var(--font-text);
+
+  --c-bg: #1b1b1f;
+  --c-text: #f0f0f0;
+  --c-muted: #b4b4b4;
+  --c-shadow: #3f3f3f;
+  --c-yellow: #ffff55;
+  --c-green: #80ff20;
+  --c-red: #ff5555;
+  --c-panel: rgba(8, 8, 10, 0.72);
+
+  --tile: url(../img/hintergrund.svg);
+  --stone: url(../img/stein.svg);
+  --soil: url(../img/erde.svg);
+
+  --max: 46rem;
+  --gap: 12px;
+}
+
+/* ---------- Grundlagen ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--c-bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--c-text);
+  font-family: var(--font-text);
+  font-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.75rem);
+  line-height: 1.22;
+  background-color: var(--c-bg);
+  background-image: var(--tile);
+  background-size: 64px 64px;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  overflow-wrap: break-word;
+}
+
+img {
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+p {
+  margin: 0 0 0.6em;
+}
+
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+.noscript {
+  padding: 24px;
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+/* ---------- Screens ---------- */
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding:
+    max(18px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
+    max(28px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+}
+
+.screen.is-active {
+  animation: screen-in 0.18s ease-out;
+}
+
+@keyframes screen-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--max);
+  margin: 0 auto;
+}
+
+.wrap--center {
+  margin: auto;
+  text-align: center;
+}
+
+.screen--soil {
+  background-image: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), var(--soil);
+  background-size: 64px 64px;
+}
+
+.screen--menu {
+  background-image: radial-gradient(ellipse at 50% 40%, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.6) 100%);
+}
+
+/* ---------- Überschriften ---------- */
+.screen-title {
+  margin: 0 0 18px;
+  font-family: var(--font-pixel);
+  font-size: clamp(15px, 4.2vw, 24px);
+  font-weight: normal;
+  line-height: 1.5;
+  text-align: center;
+  text-shadow: 3px 3px 0 var(--c-shadow);
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+.section-title {
+  margin: 22px 0 10px;
+  font-family: var(--font-pixel);
+  font-size: clamp(11px, 2.8vw, 14px);
+  font-weight: normal;
+  line-height: 1.5;
+  color: var(--c-yellow);
+  text-shadow: 2px 2px 0 #3f3f15;
+}
+
+.kicker {
+  margin: 0 0 8px;
+  font-family: var(--font-pixel);
+  font-size: clamp(9px, 2.3vw, 11px);
+  line-height: 1.6;
+  text-align: center;
+  color: var(--c-muted);
+  text-shadow: 2px 2px 0 #000;
+}
+
+.screen-hint {
+  margin: -6px 0 18px;
+  text-align: center;
+  color: var(--c-muted);
+}
+
+/* ---------- Buttons (Stein-Optik) ---------- */
+.btn {
+  -webkit-appearance: none;
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  margin: 0;
+  padding: 12px 14px;
+  font-family: var(--font-pixel);
+  font-size: clamp(11px, 2.7vw, 14px);
+  font-weight: normal;
+  line-height: 1.5;
+  color: #ececec;
+  text-align: center;
+  text-shadow: 2px 2px 0 #383838;
+  background-color: #808080;
+  background-image: var(--stone);
+  background-size: 48px 48px;
+  border: 2px solid #000;
+  border-radius: 0;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.42),
+    inset -2px -3px 0 rgba(0, 0, 0, 0.42);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    color: #ffffa0;
+    background-image: linear-gradient(rgba(118, 134, 255, 0.4), rgba(118, 134, 255, 0.4)), var(--stone);
+    border-color: #fff;
+  }
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--c-yellow);
+  outline-offset: 2px;
+  color: #ffffa0;
+  border-color: #fff;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset -2px -2px 0 rgba(255, 255, 255, 0.25),
+    inset 2px 3px 0 rgba(0, 0, 0, 0.5);
+}
+
+.btn:disabled {
+  color: #8d8d8d;
+  text-shadow: none;
+  background-color: #3a3a3a;
+  background-image: none;
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.07);
+  cursor: not-allowed;
+}
+
+.btn--small {
+  width: auto;
+  min-height: 42px;
+  padding: 8px 10px;
+  font-size: clamp(9px, 2.3vw, 11px);
+}
+
+.btn--danger {
+  background-image: linear-gradient(rgba(170, 30, 30, 0.45), rgba(170, 30, 30, 0.45)), var(--stone);
+}
+
+@media (hover: hover) {
+  .btn--danger:hover:not(:disabled) {
+    background-image: linear-gradient(rgba(220, 50, 50, 0.55), rgba(220, 50, 50, 0.55)), var(--stone);
+  }
+}
+
+/* Antwort-Buttons mit längerem Text */
+.btn--choice {
+  justify-content: flex-start;
+  min-height: 56px;
+  padding: 10px 12px;
+  font-family: var(--font-choice);
+  font-size: clamp(1.3rem, 1.1rem + 0.7vw, 1.6rem);
+  line-height: 1.12;
+  text-align: left;
+}
+
+.btn__key {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--c-yellow);
+  text-shadow: none;
+  background: rgba(0, 0, 0, 0.5);
+  border: 2px solid rgba(0, 0, 0, 0.65);
+}
+
+.btn__label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.btn-col {
+  display: grid;
+  gap: var(--gap);
+  width: 100%;
+  max-width: 26rem;
+  margin: 22px auto 0;
+}
+
+.btn-col .btn--small {
+  justify-self: center;
+}
+
+.btn-row {
+  display: flex;
+  gap: var(--gap);
+  margin-top: 18px;
+}
+
+.btn-row .btn {
+  flex: 1 1 0;
+}
+
+/* ---------- Panels ---------- */
+.panel {
+  padding: 16px 18px;
+  background: var(--c-panel);
+  border: 2px solid #000;
+  box-shadow:
+    inset 0 0 0 2px #4d4d55,
+    inset 0 0 0 4px rgba(0, 0, 0, 0.6);
+}
+
+.panel p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- Laden ---------- */
+.loading-bar {
+  width: min(320px, 80vw);
+  height: 18px;
+  margin: 8px auto 0;
+  padding: 2px;
+  background: #000;
+  border: 2px solid #fff;
+}
+
+.loading-bar span {
+  display: block;
+  width: 30%;
+  height: 100%;
+  background: var(--c-green);
+  animation: loading 1.2s steps(10) infinite;
+}
+
+@keyframes loading {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(340%); }
+}
+
+/* ---------- Fehlerseite ---------- */
+.error-summary {
+  margin-bottom: 16px;
+  text-align: center;
+  color: #ffd0d0;
+}
+
+.error-details {
+  overflow-x: auto;
+}
+
+.error-details ul {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.error-details li + li {
+  margin-top: 6px;
+}
+
+.error-details pre {
+  margin: 8px 0 0;
+  font-family: var(--font-text);
+  font-size: 1.05em;
+  line-height: 1.1;
+  white-space: pre;
+  color: #ffe8a0;
+}
+
+.help-list {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.help-list li + li {
+  margin-top: 8px;
+}
+
+code {
+  font-family: var(--font-text);
+  padding: 0 4px;
+  color: var(--c-yellow);
+  background: rgba(0, 0, 0, 0.55);
+}
+
+/* ---------- Hauptmenü ---------- */
+.menu {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 24px 0;
+}
+
+.logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.logo__title {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: clamp(22px, 7.2vw, 50px);
+  font-weight: normal;
+  line-height: 1.3;
+  text-align: center;
+  color: #dadada;
+  text-shadow:
+    3px 3px 0 #6b6b6b,
+    6px 6px 0 #2b2b2b,
+    0 0 1px #000;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+.logo__splash {
+  align-self: flex-end;
+  max-width: 70%;
+  margin: 10px 4% 0 0;
+  font-family: var(--font-pixel);
+  font-size: clamp(9px, 2.5vw, 14px);
+  line-height: 1.5;
+  text-align: center;
+  color: var(--c-yellow);
+  text-shadow: 2px 2px 0 #3f3f00;
+  transform: rotate(-10deg);
+  animation: splash 0.55s ease-in-out infinite alternate;
+}
+
+@keyframes splash {
+  from { transform: rotate(-10deg) scale(1); }
+  to { transform: rotate(-10deg) scale(1.08); }
+}
+
+.menu__author {
+  margin: 26px 0 0;
+  text-align: center;
+  color: var(--c-muted);
+}
+
+.menu__buttons {
+  margin-top: 30px;
+}
+
+.menu__status {
+  min-height: 1.2em;
+  margin: 16px 0 0;
+  text-align: center;
+  color: var(--c-muted);
+}
+
+.footer {
+  margin-top: 16px;
+  font-size: 0.8em;
+  text-align: center;
+  color: #8a8a8a;
+}
+
+/* ---------- Szene ---------- */
+.hud {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.hud__chapter {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: clamp(9px, 2.3vw, 12px);
+  font-weight: normal;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--c-yellow);
+  text-shadow: 2px 2px 0 #3f3f15;
+}
+
+.xp {
+  position: relative;
+  margin: 12px 0 18px;
+  padding-top: 20px;
+}
+
+.xp__level {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--c-green);
+  text-shadow: -2px 0 #000, 2px 0 #000, 0 -2px #000, 0 2px #000;
+}
+
+.xp__bar {
+  position: relative;
+  height: 14px;
+  overflow: hidden;
+  background: #151515;
+  border: 2px solid #000;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.xp__fill {
+  width: 0;
+  height: 100%;
+  background: linear-gradient(#c8ff70 0 30%, #80e021 30% 70%, #4f9e12 70%);
+  transition: width 0.6s steps(12);
+}
+
+.xp__bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(100% / 18 - 2px),
+    rgba(0, 0, 0, 0.6) calc(100% / 18 - 2px) calc(100% / 18)
+  );
+}
+
+.xp--full {
+  margin-bottom: 22px;
+}
+
+.scene-image {
+  /* max-width wird in app.js passend zum Seitenverhältnis gesetzt,
+     damit das Bild höchstens ~34 % der Bildschirmhöhe einnimmt */
+  margin: 0 auto 16px;
+  background: #000;
+  border: 2px solid #000;
+  box-shadow: 0 0 0 2px #4d4d55;
+}
+
+.scene-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.choices {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+/* ---------- Tod ---------- */
+.screen--death {
+  background-image:
+    linear-gradient(rgba(150, 0, 0, 0.5), rgba(70, 0, 0, 0.78)),
+    var(--tile);
+  background-size: auto, 64px 64px;
+}
+
+.screen--death.is-active {
+  animation: death-in 0.6s ease-out;
+}
+
+@keyframes death-in {
+  from { background-color: #a00; opacity: 0.2; }
+  to { opacity: 1; }
+}
+
+.death__title {
+  margin: 0 0 18px;
+  font-family: var(--font-pixel);
+  font-size: clamp(20px, 6.4vw, 42px);
+  font-weight: normal;
+  line-height: 1.4;
+  color: #fff;
+  text-shadow: 3px 3px 0 #3f0000;
+}
+
+.death__choice {
+  color: #ffc9c9;
+}
+
+.death__explain {
+  text-align: left;
+  background: rgba(20, 0, 0, 0.7);
+}
+
+.death__label {
+  margin: 0 0 10px;
+  font-family: var(--font-pixel);
+  font-size: clamp(10px, 2.5vw, 12px);
+  font-weight: normal;
+  line-height: 1.5;
+  color: var(--c-yellow);
+}
+
+.death__score {
+  margin: 16px 0 0;
+  color: #ffdede;
+}
+
+/* ---------- Lektion: Buch-und-Feder-Seite ---------- */
+.book {
+  position: relative;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 20px 22px 44px;
+  text-align: left;
+  color: #2e2213;
+  background: #f4e7c5;
+  border: 4px solid #3b2612;
+  box-shadow:
+    inset 0 0 0 4px #e6d3a3,
+    inset 0 0 0 6px #c8ac72,
+    6px 6px 0 rgba(0, 0, 0, 0.55);
+}
+
+.book__page {
+  margin: 0 0 10px;
+  font-size: 0.9em;
+  text-align: right;
+  color: #6b5a3e;
+}
+
+.book__kicker {
+  margin: 0 0 8px;
+  font-family: var(--font-pixel);
+  font-size: clamp(9px, 2.3vw, 11px);
+  line-height: 1.5;
+  color: #8a6430;
+}
+
+.book__title {
+  margin: 0 0 14px;
+  font-family: var(--font-pixel);
+  font-size: clamp(13px, 3.6vw, 18px);
+  font-weight: normal;
+  line-height: 1.5;
+  color: #2e2213;
+}
+
+.book__text p {
+  margin: 0 0 0.6em;
+}
+
+.book__quill {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  width: 44px;
+  height: 44px;
+}
+
+/* ---------- Kapitelübersicht ---------- */
+.chapter-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chapter-btn {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.chapter-btn__nr {
+  flex: 0 0 auto;
+  min-width: 3.2em;
+  color: var(--c-yellow);
+}
+
+.chapter-btn:disabled .chapter-btn__nr {
+  color: inherit;
+}
+
+.chapter-btn__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-text);
+  font-size: clamp(1.3rem, 1.1rem + 0.7vw, 1.6rem);
+  line-height: 1.05;
+}
+
+.chapter-btn__tag {
+  flex: 0 0 auto;
+  padding: 3px 6px;
+  font-size: 0.75em;
+  color: #000;
+  text-shadow: none;
+  background: var(--c-green);
+}
+
+.chapter-btn__lock {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 24px;
+  opacity: 0.8;
+}
+
+/* ---------- Ende & Quiz ---------- */
+.end-text {
+  text-align: left;
+}
+
+.end-stats {
+  margin: 16px 0 0;
+  text-align: center;
+  color: var(--c-muted);
+}
+
+.quiz-question h1 {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: 1.25em;
+  font-weight: normal;
+  line-height: 1.15;
+}
+
+.btn.is-correct,
+.btn.is-correct:disabled {
+  color: #fff;
+  text-shadow: 2px 2px 0 #0d3d0d;
+  background-color: #3c8c3c;
+  background-image: linear-gradient(rgba(40, 170, 40, 0.6), rgba(40, 170, 40, 0.6)), var(--stone);
+  border-color: #b6ffb6;
+}
+
+.btn.is-wrong,
+.btn.is-wrong:disabled {
+  color: #fff;
+  text-shadow: 2px 2px 0 #3d0d0d;
+  background-color: #8c3c3c;
+  background-image: linear-gradient(rgba(190, 40, 40, 0.6), rgba(190, 40, 40, 0.6)), var(--stone);
+  border-color: #ffb6b6;
+}
+
+.quiz-feedback {
+  min-height: 1.3em;
+  margin: 16px 0 0;
+  text-align: center;
+}
+
+.quiz-feedback.is-correct {
+  color: var(--c-green);
+}
+
+.quiz-feedback.is-wrong {
+  color: #ff9a9a;
+}
+
+.result__score {
+  margin: 8px 0 18px;
+  font-family: var(--font-pixel);
+  font-size: clamp(26px, 9vw, 48px);
+  line-height: 1.3;
+  color: var(--c-green);
+  text-shadow: 4px 4px 0 #1b3d05;
+}
+
+.result__best {
+  color: var(--c-muted);
+}
+
+/* ---------- Dialog ---------- */
+dialog:not([open]) {
+  display: none;
+}
+
+.dialog {
+  width: min(28rem, calc(100vw - 32px));
+  max-width: none;
+  padding: 0;
+  color: var(--c-text);
+  background: #2a2a2e;
+  border: 2px solid #000;
+  box-shadow:
+    inset 0 0 0 2px #66666e,
+    6px 6px 0 rgba(0, 0, 0, 0.5);
+}
+
+.dialog::backdrop {
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.dialog form {
+  padding: 22px 20px 20px;
+}
+
+.dialog__title {
+  margin: 0 0 12px;
+  font-family: var(--font-pixel);
+  font-size: clamp(12px, 3vw, 15px);
+  font-weight: normal;
+  line-height: 1.5;
+  color: var(--c-yellow);
+}
+
+.dialog__text {
+  margin: 0;
+}
+
+/* ---------- Kleine Bildschirme ---------- */
+@media (max-width: 380px) {
+  .hud {
+    gap: 6px;
+  }
+
+  .btn--small {
+    padding: 8px 7px;
+  }
+}
+
+/* ---------- Weniger Bewegung ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

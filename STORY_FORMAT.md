@@ -1,0 +1,260 @@
+# Das Format von `story.json`
+
+Die ganze Geschichte steckt in **einer einzigen Datei**: `story.json` im Hauptordner
+(neben `index.html`). Die App liest beim Start nur diese Datei. Titel, Autor, Kapitel,
+Szenen, Lektionen, Schlusstext und Quiz kommen alle von dort. Wer die Datei austauscht,
+hat ein neues Spiel, ohne eine einzige Zeile Code zu ändern.
+
+Weiter unten steht ein [fertiger Prompt](#prompt-für-einen-anderen-claude-chat), mit dem
+ein anderer Claude-Chat aus euren Kapitelzusammenfassungen eine passende `story.json` baut.
+
+---
+
+## Aufbau im Überblick
+
+```json
+{
+  "meta": { "titel": "", "autor": "", "untertitel": "", "schluss": "" },
+  "kapitel": [ { "nr": 1, "titel": "", "lektion": "" } ],
+  "start": "k1s1",
+  "szenen": [
+    { "id": "k1s1", "kapitel": 1, "text": "", "bild": "optional",
+      "choices": [
+        { "text": "", "next": "k1s2" },
+        { "text": "", "gameOver": "Was im Buch wirklich passiert" }
+      ] }
+  ],
+  "quiz": [ { "frage": "", "antworten": ["", "", ""], "richtig": 0 } ]
+}
+```
+
+Ein vollständiges Beispiel ist die mitgelieferte `story.json` (eine erfundene
+Platzhalter-Geschichte mit 3 Kapiteln, 6 Szenen und 2 Quizfragen).
+
+---
+
+## `meta` – Angaben zum Spiel
+
+| Feld         | Muss?               | Wo erscheint es?                                                                                     |
+|--------------|---------------------|------------------------------------------------------------------------------------------------------|
+| `titel`      | ja, nicht leer      | Gross im Startmenü und im Browser-Tab. Ausserdem gehört der Spielstand zu diesem Titel (siehe unten). |
+| `autor`      | ja, darf leer sein  | Unter dem Titel, **genau so, wie es dasteht**. Zum Beispiel: `"nach dem Roman von Vorname Nachname"`. |
+| `untertitel` | ja, darf leer sein  | Gelber, wackelnder Spruch neben dem Titel. Kurz halten (bis ca. 30 Zeichen).                         |
+| `schluss`    | ja, darf leer sein  | Text auf dem Endbildschirm, bevor das Quiz startet.                                                  |
+
+Wenn ihr etwas nicht anzeigen wollt, das Feld nicht löschen, sondern leer lassen: `"untertitel": ""`.
+
+## `kapitel` – Liste der Kapitel
+
+| Feld      | Bedeutung                                                                                     |
+|-----------|-----------------------------------------------------------------------------------------------|
+| `nr`      | Kapitelnummer: ganze Zahl ab 1, **ohne** Anführungszeichen, jede Nummer nur einmal.            |
+| `titel`   | Kapitelname. Erscheint oben in der Szene, in der Kapitelübersicht und auf der Buchseite.       |
+| `lektion` | Text der **Buch-und-Feder-Seite**, die erscheint, wenn man das Kapitel **betritt**.           |
+
+Wichtig zur Lektion: Sie wird **am Anfang** des Kapitels gezeigt (bei Kapitel 1 direkt nach
+«Spiel starten»). Formuliert sie darum als Leitgedanke («Achte in diesem Kapitel darauf, …»)
+und verratet nicht, welche Wahl die richtige ist. Ist `lektion` leer, wird keine Buchseite
+gezeigt. Über den Button «Lektion» kann man sie in jeder Szene nochmals lesen.
+
+## `start`
+
+Die ID der ersten Szene, zum Beispiel `"k1s1"`.
+
+## `szenen` – die eigentliche Geschichte
+
+| Feld      | Muss?    | Bedeutung                                                                                     |
+|-----------|----------|-----------------------------------------------------------------------------------------------|
+| `id`      | ja       | Eindeutiger Name der Szene, ohne Leerzeichen. Empfehlung: `k<Kapitel>s<Nummer>`, z. B. `"k2s3"`. |
+| `kapitel` | ja       | Nummer des Kapitels, zu dem die Szene gehört (Zahl ohne Anführungszeichen).                   |
+| `text`    | ja       | Was passiert, in der Du-Form. Neuer Absatz: `\n\n` in den Text schreiben.                     |
+| `bild`    | nein     | Pfad zu einem Bild, **relativ** geschrieben: `"bilder/k1s1.png"` (nicht mit `/` beginnen).    |
+| `choices` | nein     | Die Wahlmöglichkeiten. **Fehlt `choices`, ist die Szene ein Ende der Geschichte.**             |
+
+### Eine Wahl (`choices`)
+
+Jede Wahl hat einen `text` (die Beschriftung des Buttons, bis ca. 80 Zeichen) und
+**genau eines** dieser beiden Felder:
+
+- `"next": "k1s2"` – die Wahl folgt dem Buch, es geht mit der Szene `k1s2` weiter.
+- `"gameOver": "…"` – die Wahl ist falsch. Es erscheint **«Du bist gestorben!»** mit diesem
+  Text als Erklärung, was im Buch wirklich passiert. Mit «Respawn» geht es zurück zur
+  selben Szene.
+
+Die Regel für dieses Projekt: **Pro Szene folgt genau eine Wahl dem Buch** (`next`), die
+anderen 1–2 Wahlen führen zu `gameOver`. Die richtige Wahl sollte nicht immer an derselben
+Stelle stehen.
+
+### Bilder
+
+- Bilder in den Ordner `bilder/` legen und in `bild` relativ angeben: `"bilder/k2s1.png"`.
+- Dateinamen ohne Leerzeichen und Umlaute, auf Gross-/Kleinschreibung achten
+  (GitHub Pages unterscheidet `Bild.PNG` und `bild.png`).
+- Querformat (z. B. 16:9) passt am besten. Pixel-Art bleibt scharf.
+- **Nur eigene Bilder verwenden** (selbst gezeichnet, eigene Pixel-Art, eigene Fotos) –
+  keine Original-Minecraft-Texturen oder -Logos und keine Scans aus dem Buch.
+
+## `quiz` – Fragen am Ende
+
+| Feld        | Bedeutung                                                                     |
+|-------------|-------------------------------------------------------------------------------|
+| `frage`     | Die Frage.                                                                    |
+| `antworten` | Liste mit 2–4 Antworten.                                                      |
+| `richtig`   | **Position** der richtigen Antwort, gezählt ab **0**: 0 = erste, 1 = zweite …  |
+
+```json
+{ "frage": "Wo spielt die Geschichte?", "antworten": ["In Bern", "Auf einer Insel", "Im Weltall"], "richtig": 1 }
+```
+
+Hier ist «Auf einer Insel» richtig, weil es die zweite Antwort ist (Position 1).
+
+---
+
+## So läuft das Spiel ab
+
+1. **Startmenü** mit Titel, Untertitel und Autor aus `meta`.
+2. **Spiel starten** → Buchseite mit der Lektion von Kapitel 1 → Szene `start`.
+3. Wahl mit `next` → nächste Szene. Gehört sie zu einem neuen Kapitel, erscheint zuerst
+   dessen Lektion.
+4. Wahl mit `gameOver` → «Du bist gestorben!» mit Erklärung → **Respawn** zur selben Szene.
+5. Szene ohne `choices` → Button «Zum Abschluss» → Schlusstext → **Quiz** mit Punktzahl.
+
+Die **XP-Leiste** zeigt, wie weit man auf dem Weg vom Start bis zum Ende ist. Sie wird
+automatisch aus den `next`-Verbindungen berechnet.
+
+Der **Spielstand** wird im Browser gespeichert (localStorage) und gehört zu `meta.titel`.
+Ändert ihr den Titel, starten alle wieder von vorn. Zeigt ein alter Spielstand auf eine
+Szene, die es nicht mehr gibt, wird er automatisch verworfen.
+
+---
+
+## JSON-Stolperfallen
+
+- **Kommas:** zwischen zwei Einträgen ja, **nach dem letzten Eintrag nein**.
+- **Anführungszeichen im Text:** Ein gerades `"` beendet den Text. Im Text darum «…»
+  verwenden (oder `\"` schreiben).
+- **Zahlen ohne Anführungszeichen:** `"nr": 1`, `"kapitel": 2`, `"richtig": 0`.
+- **Gross-/Kleinschreibung zählt:** `gameOver` mit grossem O, `choices` klein.
+- **Zeilenumbruch im Text:** `\n` (neuer Absatz: `\n\n`). Echte Zeilenumbrüche mitten in
+  einem Text sind in JSON nicht erlaubt.
+- Datei als **UTF-8** speichern (Standard in VS Code und den meisten Editoren).
+
+## Prüfen
+
+```bash
+node check-story.js
+```
+
+Das Skript meldet:
+
+- **Fehler** (rot): Die App würde eine Fehlerseite zeigen, z. B. kaputtes JSON (mit Zeile
+  und Spalte), fehlende Pflichtfelder, `next` auf eine Szene, die es nicht gibt, eine
+  Szene, in der jede Wahl zum Tod führt, oder ein `richtig`, das ausserhalb der Antworten liegt.
+- **Warnungen** (gelb): Das Spiel läuft, aber etwas ist wahrscheinlich nicht gewollt, z. B.
+  Szenen, die man nie erreicht, Tippfehler in Feldnamen (`gameover` statt `gameOver`),
+  fehlende Bilder oder mehrere «richtige» Wahlen in einer Szene.
+
+Am Schluss zeigt es eine Übersicht: Kapitel, Szenen pro Kapitel, Enden, Anzahl
+Game-Over-Wahlen, kürzester Weg bis zum Ende und Anzahl Quizfragen.
+
+---
+
+## Prompt für einen anderen Claude-Chat
+
+So geht's:
+
+1. Einen **neuen Chat** mit Claude öffnen.
+2. Den Prompt unten kopieren und alles in **[ECKIGEN KLAMMERN]** ersetzen, vor allem
+   eure Kapitelzusammenfassungen einfügen.
+3. Die Antwort als `story.json` speichern (die alte Datei ersetzen).
+4. `node check-story.js` ausführen und Fehler beheben (oder die Meldungen an Claude
+   zurückgeben: «Behebe diese Fehler: …»).
+5. Lokal testen (siehe `README.md`) und **den Inhalt mit dem Buch vergleichen**. Die KI kann
+   sich irren – ihr kennt das Buch.
+
+Tipp bei langen Büchern: Wenn die Antwort mittendrin abbricht, bittet Claude, die Datei als
+Download zu erstellen, oder lasst sie in zwei Teilen erstellen (Kapitel 1–5, dann 6–10) und
+fügt die Listen `kapitel`, `szenen` und `quiz` zusammen.
+
+```text
+Du hilfst mir bei einem Schulprojekt. Wir bauen eine interaktive «Wähle deinen Weg»-Geschichte
+im Minecraft-Stil zu einem Roman. Erstelle daraus eine Datei story.json – genau im Format unten.
+
+ANGABEN
+- Buchtitel: [TITEL DES ROMANS]
+- Autor/in des Romans: [VORNAME NACHNAME]
+- Zielgruppe: [z. B. 8. Klasse, ca. 14 Jahre]
+- Man spielt aus der Sicht von: [NAME DER HAUPTFIGUR]
+- Anzahl Quizfragen: [z. B. 8]
+
+KAPITELZUSAMMENFASSUNGEN
+[HIER EURE ZUSAMMENFASSUNGEN EINFÜGEN – pro Kapitel ein Abschnitt mit Nummer und Titel]
+
+REGELN FÜR DEN INHALT
+1. Schreibe alles in eigenen Worten. Keine wörtlichen Zitate aus dem Buch – auch keine
+   einzelnen Sätze oder Dialogzeilen übernehmen.
+2. Halte dich an die Handlung aus meinen Zusammenfassungen. Erfinde nichts dazu, was die
+   Handlung verändert. Wenn etwas in den Zusammenfassungen fehlt, lass es weg statt zu raten.
+3. Die Spielerin oder der Spieler ist die Hauptfigur. Szenentexte in der Du-Form
+   («Du stehst am Hafen …»), 2 bis 5 Sätze, spannend und passend für die Zielgruppe.
+4. Pro Kapitel 2 bis 4 Szenen, je nach Länge der Zusammenfassung. Jede Szene endet an
+   einem Entscheidungsmoment aus dem Buch.
+5. Jede Szene ausser der letzten hat 2 oder 3 Wahlmöglichkeiten:
+   - GENAU EINE Wahl folgt dem Buch. Sie bekommt "next" mit der ID der nächsten Szene.
+   - Die anderen 1–2 Wahlen sind plausible, aber falsche Entscheidungen. Sie bekommen
+     "gameOver" mit einer Erklärung in 1–3 Sätzen: was im Buch WIRKLICH passiert und warum
+     die falsche Wahl schiefgegangen wäre. Beginne mit «Im Buch …».
+   - Die falschen Wahlen sollen nicht albern sein, sondern zum Nachdenken anregen.
+   - Die richtige Wahl steht nicht immer an derselben Position.
+   - Wahltexte höchstens ca. 80 Zeichen.
+6. Die letzte Szene der Geschichte hat KEIN Feld "choices" – das markiert das Ende.
+7. "lektion" (pro Kapitel, 1–3 Sätze) wird beim BETRETEN des Kapitels angezeigt. Formuliere
+   sie als Leitgedanke («Achte in diesem Kapitel darauf, …») und verrate nicht, welche Wahl
+   richtig ist.
+8. "schluss": 2–4 Sätze Rückblick auf die ganze Geschichte und was man daraus lernen kann.
+9. "quiz": Fragen zum Inhalt des Buches mit je 3 Antworten. "richtig" ist die Position der
+   richtigen Antwort, gezählt ab 0 (0 = erste Antwort). Verteile die richtigen Antworten
+   auf verschiedene Positionen.
+10. Sprache: Deutsch mit Schweizer Rechtschreibung (ss statt ß).
+11. Für Anführungszeichen im Text NUR «…» verwenden, nie gerade Anführungszeichen ("),
+    weil diese die JSON-Datei kaputt machen.
+
+FORMAT (genau so, keine zusätzlichen Felder)
+{
+  "meta": { "titel": "", "autor": "", "untertitel": "", "schluss": "" },
+  "kapitel": [ { "nr": 1, "titel": "", "lektion": "" } ],
+  "start": "k1s1",
+  "szenen": [
+    { "id": "k1s1", "kapitel": 1, "text": "",
+      "choices": [
+        { "text": "", "next": "k1s2" },
+        { "text": "", "gameOver": "Was im Buch wirklich passiert" }
+      ] }
+  ],
+  "quiz": [ { "frage": "", "antworten": ["", "", ""], "richtig": 0 } ]
+}
+
+Zum Format:
+- "titel" = Buchtitel. "autor" wird so angezeigt, wie es dasteht – schreibe
+  «nach dem Roman von [VORNAME NACHNAME]». "untertitel" = kurzer, motivierender Spruch
+  (höchstens 30 Zeichen).
+- Szenen-IDs: "k<Kapitelnummer>s<Szenennummer>", z. B. "k1s1", "k1s2", "k2s1".
+- "nr", "kapitel" und "richtig" sind Zahlen ohne Anführungszeichen.
+- Jede Wahl hat entweder "next" ODER "gameOver", nie beides.
+- Das Feld "bild" weglassen – Bilder fügen wir selbst hinzu.
+- "start" ist die ID der ersten Szene.
+- Neue Absätze im Text mit \n\n.
+
+BEVOR DU ANTWORTEST, PRÜFE SELBST
+- Ist es gültiges JSON (Kommas, Klammern, Anführungszeichen)?
+- Zeigt jedes "next" auf eine Szenen-ID, die es gibt?
+- Führt der Weg der richtigen Wahlen vom Start bis zur letzten Szene, und ist jede
+  Szene erreichbar?
+- Hat jede Szene ausser der letzten genau eine Wahl mit "next"?
+- Liegt jedes "richtig" zwischen 0 und Anzahl Antworten minus 1?
+
+AUSGABE
+Gib die fertige story.json als Datei zum Herunterladen aus. Falls das nicht geht: als einen
+einzigen Codeblock. Schreib danach in 2–3 Sätzen, an welchen Stellen du dir unsicher warst,
+damit wir sie im Buch nachprüfen können.
+```
