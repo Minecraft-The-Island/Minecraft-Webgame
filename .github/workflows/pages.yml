@@ -30,30 +30,26 @@ jobs:
       - name: story.json prüfen
         run: node check-story.js
 
+      # Nur auf main: geprüfte Dateien für die Veröffentlichung einpacken.
+      - name: Dateien hochladen
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: .
+
   veroeffentlichen:
     name: Auf GitHub Pages veröffentlichen
     needs: pruefen
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      actions: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Code holen
-        uses: actions/checkout@v5
-
-      - name: Pages vorbereiten
-        uses: actions/configure-pages@v5
-
-      - name: Dateien hochladen
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: .
-
       - name: Veröffentlichen
         id: deployment
         uses: actions/deploy-pages@v4
