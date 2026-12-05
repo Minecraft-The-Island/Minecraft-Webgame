@@ -1,25 +1,58 @@
 {
   "meta": {
-    "titel": "Die Nebelinsel",
-    "autor": "Erfundene Beispielgeschichte (Platzhalter)",
-    "untertitel": "Wähle deinen Weg!",
-    "schluss": "Das Licht des Leuchtturms strahlt wieder über das Meer. Mira hat gelernt, dass Mut allein nicht reicht: Man braucht Vorbereitung, Vertrauen und Freunde, die einem helfen.\n\nDies war nur eine erfundene Beispielgeschichte. Ersetze die Datei story.json durch deine eigene Geschichte zum Roman (siehe STORY_FORMAT.md)."
+    "titel": "Die Insel",
+    "autor": "Nach dem Roman «Minecraft – Die Insel» von Max\u00a0Brooks",
+    "untertitel": "Überleben lernen!",
+    "schluss": "Aus dem Gestrandeten ohne Erinnerung ist jemand geworden, der plant, Fehler eingesteht und immer wieder aufsteht. Jede Lektion hat er sich hart erarbeitet – und du jetzt auch.\n\nDenn was du baust, formt die Welt. Und die Welt formt dich."
   },
   "kapitel": [
     {
       "nr": 1,
-      "titel": "Die alte Karte",
-      "lektion": "Mira lebt in einem kleinen Fischerdorf. Als sie auf dem Dachboden eine alte Karte findet, beginnt ihr Abenteuer.\n\nAchte in diesem Kapitel darauf: Gute Entscheidungen beginnen oft mit guter Vorbereitung."
+      "titel": "Gestrandet",
+      "buchkapitel": "Prolog bis Kapitel 2",
+      "lektion": "Niemals aufgeben.\n\nPanik macht ohnmächtig. Wer immer wieder versucht und einen kühlen Kopf behält, übersteht auch die erste Nacht."
     },
     {
       "nr": 2,
-      "titel": "Der Nebelwald",
-      "lektion": "Im Nebel sieht man nicht weit. In diesem Kapitel geht es darum, anderen zu vertrauen, wenn man selbst nicht mehr weiterweiss."
+      "titel": "Werkbank und Werkzeug",
+      "buchkapitel": "Kapitel 3 bis 5",
+      "lektion": "Keine Vermutungen ohne Beweise.\n\nDer Teufel steckt im Detail. Und sei dankbar für das, was du hast."
     },
     {
       "nr": 3,
-      "titel": "Der Leuchtturm",
-      "lektion": "Am Ziel braucht es Mut. Aber niemand muss alles allein schaffen."
+      "titel": "Licht im Dunkeln",
+      "buchkapitel": "Kapitel 6 bis 8",
+      "lektion": "Zu viel Selbstvertrauen ist so gefährlich wie gar keins.\n\nGeh Schritt für Schritt vor: planen, vorbereiten, Wichtiges zuerst – und besonnen bleiben."
+    },
+    {
+      "nr": 4,
+      "titel": "Eine Freundin namens Muh",
+      "buchkapitel": "Kapitel 9 bis 11",
+      "lektion": "Freunde helfen, bei Verstand zu bleiben.\n\nSchlaf macht den Kopf frei. Und Mut ist eine Vollzeitbeschäftigung."
+    },
+    {
+      "nr": 5,
+      "titel": "Tief unter der Erde",
+      "buchkapitel": "Kapitel 12 bis 14",
+      "lektion": "Wer nicht wagt, der nicht gewinnt.\n\nWenn sich die Welt ändert, musst du dich mit ihr ändern. Und achte stets auf deine Umgebung."
+    },
+    {
+      "nr": 6,
+      "titel": "Gold, Feuer und Asche",
+      "buchkapitel": "Kapitel 15 bis 17",
+      "lektion": "Kümmere dich um deine Umwelt, dann kümmert sie sich um dich.\n\nAlles hat seinen Preis. Und nicht das Hinfallen zählt, sondern das Wiederaufstehen."
+    },
+    {
+      "nr": 7,
+      "titel": "Spuren von anderen",
+      "buchkapitel": "Kapitel 18 bis 20",
+      "lektion": "Hör zu, wenn du dir selbst etwas sagen willst.\n\nBücher eröffnen neue Welten. Und Rache schadet vor allem dir selbst."
+    },
+    {
+      "nr": 8,
+      "titel": "Ende und Anfang",
+      "buchkapitel": "Kapitel 21 bis Epilog",
+      "lektion": "Wissen ist wie ein Samen: Es erblüht im richtigen Augenblick.\n\nUnd um zu wachsen, musst du deine Komfortzone verlassen."
     }
   ],
   "start": "k1s1",
@@ -27,68 +60,210 @@
     {
       "id": "k1s1",
       "kapitel": 1,
-      "text": "Auf dem Dachboden deiner Grossmutter findest du eine alte Karte. Sie zeigt eine Insel, die auf keiner anderen Karte zu sehen ist: die Nebelinsel. Ein rotes X markiert einen alten Leuchtturm.\n\nUnten auf der Karte steht in krakeliger Schrift: «Nur wer vorbereitet ist, findet den Weg.»",
-      "bild": "bilder/beispiel-karte.svg",
+      "bild": "bilder/ankunft.svg",
+      "text": "Du erwachst tief unter Wasser und weisst nicht einmal mehr, wer du bist. Mit letzter Kraft kämpfst du dich nach oben. Am Himmel steht eine quadratische Sonne, vor dir liegt eine Insel aus lauter Würfeln.\n\nDein Magen knurrt. An einem Baum hängt ein Apfel, doch deine Schläge gehen immer wieder daneben.",
       "choices": [
-        { "text": "Du packst Laterne, Seil und Proviant ein.", "next": "k1s2" },
-        { "text": "Du rennst sofort los – Vorbereitung ist langweilig.", "gameOver": "Im Buch packt Mira zuerst ihren Rucksack. Ohne Laterne hätte sie sich in der Nacht auf der Insel verirrt – genau davor warnt der Satz auf der Karte." },
-        { "text": "Du legst die Karte zurück und vergisst sie.", "gameOver": "Im Buch lässt die Karte Mira nicht mehr los. Ihre Neugier ist der Anfang der ganzen Geschichte." }
+        { "text": "Aufgeben und dich in den Schatten legen", "gameOver": "Im Buch versucht es der Erzähler wieder und wieder, bis der Apfel endlich fällt. Wer aufgibt, verhungert." },
+        { "text": "Weiter auf das Laub einschlagen, bis der Apfel fällt", "next": "k1s2" },
+        { "text": "Zurück ins Meer und ein anderes Ufer suchen", "gameOver": "Im Buch ist ringsum nur Wasser – die Insel ist seine einzige Chance. Er bleibt und kämpft um sein Essen." }
       ]
     },
     {
       "id": "k1s2",
       "kapitel": 1,
-      "text": "Am Hafen liegt nur noch ein Boot: das kleine Ruderboot des alten Fischers Tomas. Er mustert dich und brummt: «Zur Nebelinsel? Da fährt keiner freiwillig hin.»",
+      "text": "Du bist allein auf der Insel, nur Kühe, Schafe und Hühner leisten dir Gesellschaft. Dann geht die Sonne unter. Aus der Dunkelheit wankt ein Zombie auf dich zu!\n\nDu rennst los, stolperst und verletzt dich. Vor dir ragt eine Felswand auf.",
       "choices": [
-        { "text": "Du erzählst Tomas ehrlich von der Karte.", "next": "k2s1" },
-        { "text": "Du nimmst das Boot heimlich, während Tomas schläft.", "gameOver": "Im Buch bittet Mira Tomas ehrlich um Hilfe. Er kennt die Strömungen – allein wäre sie nie heil über das Riff gekommen." }
+        { "text": "Dich in die Felswand graben und das Loch hinter dir schliessen", "next": "k2s1" },
+        { "text": "Schreiend kreuz und quer über die Insel rennen", "gameOver": "Im Buch merkt der Erzähler: Panik macht ohnmächtig. In letzter Sekunde gräbt er sich in den Fels und mauert sich ein." },
+        { "text": "Mit blossen Fäusten gegen den Zombie kämpfen", "gameOver": "Im Buch ist er verletzt und hat keine Waffe. Er versteckt sich in der Felswand und wartet dort auf den Morgen." }
       ]
     },
     {
       "id": "k2s1",
       "kapitel": 2,
-      "text": "Tomas bringt dich zur Insel und verspricht, bei Sonnenaufgang zurückzukommen. Vor dir liegt der Nebelwald. Der Nebel ist so dicht, dass du kaum deine eigenen Hände siehst.\n\nDa hörst du ein leises Pfeifen. Auf einem Baumstumpf sitzt ein Junge.",
+      "text": "Am Morgen ist der Zombie weg, nur ein verkohltes Stück Fleisch liegt noch da. Statt zu raten, probierst du alles selbst aus: Aus einem Baumstamm werden Bretter, Stöcke, eine Werkbank – und ein Boot.\n\nDu paddelst hinaus. Plötzlich ist die Insel nicht mehr zu sehen.",
       "choices": [
-        { "text": "Du sprichst den Jungen an.", "next": "k2s2" },
-        { "text": "Du läufst einfach geradeaus in den Nebel.", "gameOver": "Im Buch spricht Mira den Jungen an. Wer im Nebelwald geradeaus läuft, geht im Kreis – das erfährt sie später von ihm." },
-        { "text": "Du versteckst dich und wartest, bis der Nebel weg ist.", "gameOver": "Im Buch wartet Mira nicht ab. Bis sich der Nebel hebt, wäre es Nacht geworden." }
+        { "text": "Einfach weiterpaddeln – irgendwo kommt bestimmt Land", "gameOver": "Im Buch verlässt sich der Erzähler nicht auf Vermutungen. Er achtet auf Wind und Sonne und findet so zur Insel zurück." },
+        { "text": "Auf Wind und Sonne achten und zurückpaddeln", "next": "k2s2" }
       ]
     },
     {
       "id": "k2s2",
       "kapitel": 2,
-      "text": "Der Junge heisst Fynn und lebt mit seiner Familie auf der Insel. «Den Weg zum Leuchtturm finde ich mit geschlossenen Augen», sagt er. «Aber zuerst muss ich meine Ziege einfangen. Hilfst du mir?»",
+      "text": "Die Sonne sinkt, und schon wankt der nächste Zombie heran. In letzter Sekunde baust du eine Erdhütte mit Holztür. Der Zombie hämmert dagegen.\n\nDurch einen Spalt siehst du: Er hält eine Schaufel in der Hand. Du selbst hast bisher nur Stöcke und Bretter.",
       "choices": [
-        { "text": "Du hilfst Fynn, die Ziege einzufangen.", "next": "k3s1" },
-        { "text": "Du verlangst, dass er dir zuerst den Weg zeigt.", "gameOver": "Im Buch hilft Mira, ohne zu verhandeln. Dadurch merkt Fynn, dass er ihr vertrauen kann – und zeigt ihr den geheimen Pfad." }
+        { "text": "Die Tür aufreissen und ihm die Schaufel entreissen", "gameOver": "Im Buch bleibt die Tür zu. Draussen wäre der Erzähler dem Zombie unterlegen gewesen." },
+        { "text": "Dich in die Ecke kauern und die Augen zuhalten", "gameOver": "Im Buch schaut der Erzähler ganz genau hin. Nur so entdeckt er, wie man eine Schaufel baut." },
+        { "text": "Genau hinschauen, wie die Schaufel gebaut ist", "next": "k3s1" }
       ]
     },
     {
       "id": "k3s1",
       "kapitel": 3,
-      "text": "Mit Fynns Hilfe erreichst du den Leuchtturm. Die Tür klemmt, die Treppe ist alt, und oben ist das Licht seit Jahren erloschen.\n\nDraussen zieht ein Sturm auf – und irgendwo auf dem Meer ist Tomas mit seinem Boot unterwegs.",
-      "bild": "bilder/beispiel-leuchtturm.svg",
+      "text": "Mit Schaufel, Hacke und Spitzhacke gräbst du dich in den Hügel. Ein Creeper verletzt dich schwer, doch jetzt brätst du dein Essen im Ofen. Übermütig gräbst du nachts nach Sand, bis dich eine Riesenspinne anfällt.\n\nSeither fürchtest du die Dunkelheit und verheizt fast alles Holz. Da entdeckst du schwarze Brocken im Fels.",
       "choices": [
-        { "text": "Ihr steigt gemeinsam hoch und zündet die Lampe an.", "next": "k3s2" },
-        { "text": "Du kletterst allein hoch, Fynn soll unten warten.", "gameOver": "Im Buch gehen Mira und Fynn zusammen. Eine Stufe bricht ein – nur weil Fynn sie festhält, stürzt Mira nicht ab." },
-        { "text": "Ihr kehrt um, der Sturm ist zu gefährlich.", "gameOver": "Im Buch kehren die beiden nicht um. Ohne das Licht hätte Tomas im Sturm den Weg zur Insel nicht gefunden." }
+        { "text": "Die Brocken abbauen und mit Stöcken Fackeln basteln", "next": "k3s2" },
+        { "text": "Auch noch die Werkbank verheizen", "gameOver": "Im Buch hat der Erzähler schon fast alles Holz verbrannt, sogar Werkzeuge. In letzter Sekunde baut er Kohle ab und bastelt Fackeln." },
+        { "text": "Nachts wieder an den Strand und mehr Sand holen", "gameOver": "Im Buch hätte ihn genau dieser Übermut fast das Leben gekostet. Zu viel Selbstvertrauen ist so gefährlich wie gar keins." }
       ]
     },
     {
       "id": "k3s2",
       "kapitel": 3,
-      "text": "Das Licht flackert, dann strahlt es hell über das Meer. Kurz darauf gleitet ein kleines Boot sicher in die Bucht. Tomas winkt dir zu.\n\nFynn grinst: «Siehst du? Zusammen klappt es.»"
+      "text": "Dein Essen ist aufgebraucht. Ohne vollen Magen heilt dein verletzter Knöchel nicht, und nirgends wächst ein Apfel. Vor Wut schlägst du sogar ein Huhn.\n\nDa muht die Kuh, ganz ruhig, als wollte sie dich bremsen.",
+      "choices": [
+        { "text": "Weiter wüten – irgendwer muss schuld sein!", "gameOver": "Im Buch bringt das Muhen der Kuh den Erzähler zur Vernunft. Mit Wut löst er kein einziges Problem." },
+        { "text": "Nachts ohne Plan auf Monsterjagd gehen", "gameOver": "Im Buch will der Erzähler die Monster zuerst aus sicherer Entfernung beobachten. Schritt für Schritt statt kopflos." },
+        { "text": "Durchatmen und einen Beobachtungsraum mit Glaswand graben", "next": "k4s1" }
+      ]
+    },
+    {
+      "id": "k4s1",
+      "kapitel": 4,
+      "bild": "bilder/muh.svg",
+      "text": "Aus deinem Versteck hast du viel über die Monster gelernt und sogar Eisen geschmolzen. Doch du bist am Verhungern: Beim Giessen hast du deine Samen ins Meer gespült.\n\nVerzweifelt hebst du die Axt gegen die Kuh. Sie schaut dich nur an.",
+      "choices": [
+        { "text": "Zuschlagen – Hunger ist Hunger", "gameOver": "Im Buch hält ihn der Blick der Kuh auf. Er tauft sie Muh und merkt, wie einsam er ohne Freundin wäre." },
+        { "text": "Die Axt sinken lassen und der Kuh einen Namen geben", "next": "k4s2" }
+      ]
+    },
+    {
+      "id": "k4s2",
+      "kapitel": 4,
+      "text": "Mit Zombie-Fleisch und Milch überstehst du den Hunger. Aus Wolle baust du ein Bett und schläfst endlich – dein Kopf wird wieder klar.\n\nFür eine Angelrute brauchst du Spinnenseide. Draussen lauert eine Spinne, und du gibst es zu: Du hast Angst.",
+      "choices": [
+        { "text": "Trotz Angst kämpfen, mit Pfeil, Bogen und Steinaxt", "next": "k5s1" },
+        { "text": "Warten, bis die Angst von selbst verschwindet", "gameOver": "Im Buch gesteht sich der Erzähler seine Angst ein und kämpft trotzdem. Mut heisst nicht, keine Angst zu haben." },
+        { "text": "Die Spinne mit blossen Händen angreifen", "gameOver": "Im Buch beisst ihn die Spinne trotz Pfeil schwer. Erst mit der Steinaxt besiegt er sie." }
+      ]
+    },
+    {
+      "id": "k5s1",
+      "kapitel": 5,
+      "text": "Mit der Angel fängst du Fische, und aus Weizen backst du Brot. Einmal ziehst du alte Lederstiefel aus dem Meer. Gehörten sie jemandem?\n\nUnter Tage findest du Eisen und rätselhaftes Redstone. Mit Helm, Brustpanzer und deinem Schwert Protektor erreichst du eine riesige Höhle voller Skelette.",
+      "choices": [
+        { "text": "Umkehren und nie mehr nach unten gehen", "gameOver": "Im Buch wagt sich der Erzähler in die Höhle. Wer nicht wagt, der nicht gewinnt." },
+        { "text": "Laut brüllend mitten hinein stürmen", "gameOver": "Im Buch hätten ihn die Skelette von allen Seiten beschossen. Er wählt einen klügeren Weg." },
+        { "text": "Dich anschleichen und aus dem Hinterhalt angreifen", "next": "k5s2" }
+      ]
+    },
+    {
+      "id": "k5s2",
+      "kapitel": 5,
+      "text": "Eine Woche lang hast du endlich Routine. Doch plötzlich halten die Monster doppelt so viel aus – zum Glück kannst du jetzt einen Schild tragen.\n\nMitten im Kampf stehst du am Rand einer Schlucht mit einem Lavasee. Ein Zombie stösst dich hinein. Du brennst!",
+      "choices": [
+        { "text": "Dich in den nahen Wasserfall retten", "next": "k6s1" },
+        { "text": "Brennend weiterkämpfen", "gameOver": "Im Buch rettet sich der Erzähler sofort in einen Wasserfall. Hätte er weitergekämpft, wäre er verbrannt." },
+        { "text": "Quer durch die Lava zum anderen Ufer", "gameOver": "Im Buch ist Lava tödlich. Wer auf die Umgebung achtet, sieht den rettenden Wasserfall." }
+      ]
+    },
+    {
+      "id": "k6s1",
+      "kapitel": 6,
+      "text": "Unten in der Schlucht wird Lava mit Wasser zu Schwarzstein. Du findest Gold und Diamanten und schmiedest dein Diamantschwert Blitz. Eine Gestalt mit Hut entpuppt sich als Hexe – du besiegst sie knapp.\n\nZurück an der Oberfläche siehst du, wie kahl die Insel ist. Die Apfelbäume hast du verheizt.",
+      "choices": [
+        { "text": "Die restlichen Bäume auch fällen – du brauchst Holz", "gameOver": "Im Buch bereut der Erzähler, die Apfelbäume verheizt zu haben. Er pflanzt nach, statt noch mehr abzuholzen." },
+        { "text": "Die halbe Insel wieder in ihren Urzustand versetzen", "next": "k6s2" },
+        { "text": "Nach noch mehr Gold graben, der Rest ist egal", "gameOver": "Im Buch packt den Erzähler zwar das Goldfieber, doch dann denkt er an die Insel. Ohne gesunde Insel gibt es auch kein Essen." }
+      ]
+    },
+    {
+      "id": "k6s2",
+      "kapitel": 6,
+      "bild": "bilder/feuer.svg",
+      "text": "Du baust ein prächtiges Haus mit Küche, Whirlpool und einem Turm bis in die Wolken. Dann explodiert ein Creeper im Eingang. Lava fliesst herein, alles brennt!\n\nDurch die Toilette entkommst du ins Meer. Doch die Lava fliesst auf die Weide zu, und die Tiere begreifen die Gefahr nicht.",
+      "choices": [
+        { "text": "Zum Turm springen und den Whirlpool zerschlagen", "next": "k7s1" },
+        { "text": "Ans Ufer schwimmen und dich verstecken", "gameOver": "Im Buch lässt der Erzähler die Tiere nicht im Stich. Er zerschlägt den Whirlpool, und das Wasser macht die Lava zu Schwarzstein." },
+        { "text": "Abwarten, die Tiere laufen schon von selbst weg", "gameOver": "Im Buch fliehen die Tiere nicht, ein Huhn verbrennt sogar. Der Erzähler muss handeln." }
+      ]
+    },
+    {
+      "id": "k7s1",
+      "kapitel": 7,
+      "text": "Dein Haus ist verloren, doch Muh rettet dich vor einem Zombie, und du fängst neu an. Bald leuchtet die ganze Insel von Fackeln.\n\nUnter Tage findest du einen verlassenen Minenschacht mit einer Diamantrüstung für ein Tier. Es muss anderes Land geben! Neben einer Monsterfabrik voller Skelette stehen Truhen mit Büchern.",
+      "choices": [
+        { "text": "Die Bücher als Brennmaterial mitnehmen", "gameOver": "Im Buch liest der Erzähler die Bücher: eine Bauanleitung und Handbücher über Musik, Tiere und Nahrung. Bücher eröffnen neue Welten." },
+        { "text": "Die Bücher lesen, auch wenn es Zeit kostet", "next": "k7s2" },
+        { "text": "Die Truhen stehen lassen, Bücher helfen hier nicht", "gameOver": "Im Buch lernt der Erzähler aus den Büchern, wie diese Welt funktioniert. Später hilft ihm das entscheidend." }
+      ]
+    },
+    {
+      "id": "k7s2",
+      "kapitel": 7,
+      "text": "Giftige Höhlenspinnen greifen an. Muh hat dich gewarnt, doch du willst Rache und stürmst immer wieder zurück. Dein Schwert Blitz zerbricht, das Essen geht aus, du verirrst dich.\n\nEine Zombiehorde jagt dich, und ein Creeper sprengt dir die Rüstung vom Leib.",
+      "choices": [
+        { "text": "Ohne Rüstung weiterkämpfen – jetzt erst recht!", "gameOver": "Im Buch hat ihn genau diese Rachsucht in die Falle geführt. Ohne Rüstung und Schwert hätte er keine Chance gehabt." },
+        { "text": "Blind weiter durch die Tunnel rennen", "gameOver": "Im Buch hat sich der Erzähler längst verirrt. Statt kopflos weiterzurennen, rettet er sich anders." },
+        { "text": "Dich im letzten Moment einmauern", "next": "k8s1" }
+      ]
+    },
+    {
+      "id": "k8s1",
+      "kapitel": 8,
+      "text": "Eingemauert und hungrig sitzt du im Dunkeln – und lächelst. Anders als in deiner ersten Nacht hast du jetzt Erfahrung.\n\nDu weisst: In dieser Welt erzeugt Wasser neues Wasser, und angeln kann man in jedem Gewässer.",
+      "choices": [
+        { "text": "Ausbrechen und dich zur Oberfläche durchkämpfen", "gameOver": "Im Buch scheitern alle Fluchtversuche. Der Erzähler nutzt lieber sein Wissen." },
+        { "text": "Zu einer Quelle graben, einen Teich anlegen und angeln", "next": "k8s2" },
+        { "text": "Schlafen und hoffen, dass Muh dich findet", "gameOver": "Im Buch rettet ihn kein Wunder, sondern sein Wissen: Er legt einen Teich an und fängt Lachse." }
+      ]
+    },
+    {
+      "id": "k8s2",
+      "kapitel": 8,
+      "text": "Einen Monat lang planst du. Dann ziehst du mit Kompass, Fallen und Werfern in den Krieg gegen die Monsterfabriken. Für die letzte sprengst du die Decke mit TNT.\n\nDoch direkt darüber liegt das Meer! Wasser stürzt herein, Kies versperrt den Rückweg.",
+      "choices": [
+        { "text": "Nach oben schwimmen, so wie ganz am Anfang", "next": "k8s3" },
+        { "text": "Den Kies mit blossen Händen wegschaufeln", "gameOver": "Im Buch bleibt dafür keine Zeit. Fast ertrunken schwimmt der Erzähler nach oben – wie bei seiner Ankunft." },
+        { "text": "Luft anhalten und warten, bis das Wasser abfliesst", "gameOver": "Im Buch fliesst das Meer nicht ab. Der Erzähler rettet sich nur, weil er nach oben schwimmt." }
+      ]
+    },
+    {
+      "id": "k8s3",
+      "kapitel": 8,
+      "bild": "bilder/aufbruch.svg",
+      "text": "Halb tot erreichst du den Strand. Du erklärst Muh und den Schafen, was du verstanden hast: Die Antworten auf deine grossen Fragen findest du nicht im sicheren Zuhause.\n\nEine Woche später packst du Kompass und leere Karte ein. Haus, Handbücher und dein eigenes Buch lässt du zurück – für den nächsten Gestrandeten."
     }
   ],
   "quiz": [
     {
-      "frage": "Was findet Mira auf dem Dachboden?",
-      "antworten": ["Einen Kompass", "Eine alte Karte", "Einen Schlüssel"],
+      "frage": "Was erkämpft sich der Erzähler als allererstes Essen?",
+      "antworten": ["Einen Fisch", "Einen Apfel", "Ein Brot"],
       "richtig": 1
     },
     {
-      "frage": "Wer hilft Mira, den Weg durch den Nebelwald zu finden?",
-      "antworten": ["Der Fischer Tomas", "Ihre Grossmutter", "Der Junge Fynn"],
+      "frage": "Wie kommt er auf die Idee für seine erste Schaufel?",
+      "antworten": ["Er schaut sich die Schaufel eines Zombies genau an", "Er findet eine Bauanleitung in einer Truhe", "Muh zeigt ihm, wie es geht"],
+      "richtig": 0
+    },
+    {
+      "frage": "Wie heisst die Kuh, die seine beste Freundin wird?",
+      "antworten": ["Wolke", "Feuerstein", "Muh"],
+      "richtig": 2
+    },
+    {
+      "frage": "Was entsteht, wenn Wasser auf Lava trifft?",
+      "antworten": ["Glas", "Schwarzstein", "Kies"],
+      "richtig": 1
+    },
+    {
+      "frage": "Wodurch verliert er sein prächtiges Haus?",
+      "antworten": ["Ein Sturm reisst es weg", "Zombies brechen ein", "Ein Creeper explodiert, und Lava setzt alles in Brand"],
+      "richtig": 2
+    },
+    {
+      "frage": "Was im verlassenen Minenschacht zeigt ihm, dass es anderes Land geben muss?",
+      "antworten": ["Eine Diamantrüstung für ein Tier", "Eine Flaschenpost", "Ein Schiffswrack"],
+      "richtig": 0
+    },
+    {
+      "frage": "Welche Lektion lernt er nach dem Kampf gegen die Höhlenspinnen?",
+      "antworten": ["Schlaf macht den Kopf frei", "Rache schadet dir nur selbst", "Wer nicht wagt, der nicht gewinnt"],
+      "richtig": 1
+    },
+    {
+      "frage": "Wie endet das Buch?",
+      "antworten": ["Er wacht zu Hause in seinem Bett auf", "Er baut ein neues Haus und bleibt für immer", "Er verlässt die Insel mit Kompass und leerer Karte"],
       "richtig": 2
     }
   ]

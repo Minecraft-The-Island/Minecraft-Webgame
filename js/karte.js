@@ -290,6 +290,7 @@
 
     chapters.forEach(function (k) {
       var s = section('Kapitel ' + k.nr + ': ' + (k.titel || '(ohne Titel)'), 'k-chapter');
+      if (filled(k.buchkapitel)) s.appendChild(el('p', 'k-hint k-source', 'Im Buch: ' + k.buchkapitel));
       var lesson = el('div', 'k-lesson');
       lesson.appendChild(el('p', 'k-lesson__label', 'Lektion (erscheint beim Betreten des Kapitels)'));
       if (filled(k.lektion)) paragraphs(lesson, k.lektion);

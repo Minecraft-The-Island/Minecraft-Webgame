@@ -562,6 +562,8 @@
     $('lesson-page').textContent = 'Seite ' + (index + 1) + ' von ' + chapters.length;
     $('lesson-kicker').textContent = 'Kapitel ' + ch.nr;
     $('lesson-title').textContent = ch.titel;
+    $('lesson-source').textContent = filled(ch.buchkapitel) ? 'Im Buch: ' + ch.buchkapitel : '';
+    $('lesson-source').hidden = !filled(ch.buchkapitel);
     setText($('lesson-text'), ch.lektion);
     lessonNext = onNext;
     show('lesson');
@@ -613,6 +615,14 @@
         });
       } else {
         title.textContent = '???';
+      }
+      if (filled(ch.buchkapitel)) {
+        var sub = document.createElement('span');
+        sub.className = 'chapter-btn__sub';
+        sub.textContent = 'Im Buch: ' + ch.buchkapitel;
+        title.appendChild(sub);
+      }
+      if (!open) {
         var lock = document.createElement('img');
         lock.className = 'chapter-btn__lock';
         lock.src = 'img/schloss.svg';

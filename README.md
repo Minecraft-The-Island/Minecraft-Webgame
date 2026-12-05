@@ -1,6 +1,7 @@
 # Minecraft-Webgame – «Wähle deinen Weg»
 
-Eine interaktive Geschichte zu einem Roman im Pixel-/Block-Look. Man liest eine Szene und
+Eine interaktive Geschichte zum Roman **«Minecraft – Die Insel» von Max Brooks** im
+Pixel-/Block-Look (Schulprojekt). Man liest eine Szene und
 entscheidet, wie es weitergeht. Wer so handelt wie die Figur im Buch, kommt weiter. Wer
 falsch wählt, «stirbt», erfährt, was im Buch wirklich passiert, und versucht es nochmals.
 Am Ende gibt es einen Schlusstext und ein Quiz.
@@ -11,7 +12,8 @@ Am Ende gibt es einen Schlusstext und ein Quiz.
 - **Alle Inhalte stehen in [`story.json`](story.json)**, nichts davon ist im Code fest eingebaut.
   Das Format ist in [`STORY_FORMAT.md`](STORY_FORMAT.md) erklärt, dort steht auch ein fertiger
   Prompt, mit dem Claude aus euren Kapitelzusammenfassungen eine `story.json` erstellt.
-- Die mitgelieferte `story.json` ist eine **erfundene Platzhalter-Geschichte**.
+- Die `story.json` erzählt das Buch vom Prolog bis zum Epilog in **8 Spielkapiteln** mit je
+  ca. 3 Buchkapiteln, 17 Szenen und 8 Quizfragen. Ein Durchgang dauert etwa 13 Minuten.
 - Läuft auf iPhone (Safari) und am Laptop. Der Fortschritt wird im Browser gespeichert.
 - Extras: animierter Titelbildschirm, 8 Erfolge, eigene 8-Bit-Sounds (abschaltbar) und eine
   **Story-Karte** mit allen Lösungen zum Prüfen.
@@ -32,8 +34,8 @@ js/app.js              Spiellogik inkl. Erfolge
 js/sound.js            Eigene 8-Bit-Sounds (im Browser erzeugt, keine Audiodateien)
 js/karte.js            Logik der Story-Karte
 js/story-validator.js  Prüfregeln – benutzt von App, Story-Karte UND check-story.js
-bilder/                Bilder zu den Szenen (Feld "bild" in story.json)
-img/                   Eigene Pixel-Art: Hintergrund, Stein-Buttons, Landschaft, Icons
+bilder/                Szenenbilder: Ankunft, Muh, das brennende Haus, Aufbruch (Feld "bild")
+img/                   Eigene Pixel-Art: Hintergrund, Stein-Buttons, Titelbild (Insel), Icons
 fonts/                 Press Start 2P und VT323 (lokal, SIL Open Font License)
 apple-touch-icon.png   Icon, wenn man die Seite auf dem iPhone zum Home-Bildschirm hinzufügt
 .github/workflows/     Prüft story.json bei jedem Push und veröffentlicht die Seite
@@ -106,21 +108,21 @@ Die Karte ist im Spiel nicht verlinkt, weil sie alle Lösungen verrät.
 
 ---
 
-## Die eigene Geschichte einsetzen
+## Die Geschichte ändern
 
-1. Mit dem Prompt aus [`STORY_FORMAT.md`](STORY_FORMAT.md#prompt-für-einen-anderen-claude-chat)
-   in einem Claude-Chat die neue `story.json` erstellen lassen.
-2. Die vorhandene `story.json` im Hauptordner **ersetzen** (gleicher Name, alles klein).
+1. Kleine Änderungen direkt in `story.json` machen. Für eine ganz neue Fassung mit dem Prompt
+   aus [`STORY_FORMAT.md`](STORY_FORMAT.md#prompt-für-einen-anderen-claude-chat) in einem
+   Claude-Chat eine neue `story.json` erstellen lassen.
+2. Eine neue Fassung ersetzt die vorhandene `story.json` im Hauptordner (gleicher Name, alles klein).
 3. `node check-story.js` ausführen (oder die Datei in der Story-Karte prüfen), bis keine
    Fehler mehr kommen.
 4. Lokal testen und den Inhalt **mit dem Buch vergleichen** – die Story-Karte hilft dabei.
 5. Optional Bilder in `bilder/` legen und in der Szene eintragen: `"bild": "bilder/k1s1.png"`.
-   Die beiden Beispielbilder (`bilder/beispiel-*.svg`) könnt ihr dann löschen.
 6. Committen und auf `main` pushen:
 
    ```bash
    git add story.json bilder/
-   git commit -m "Geschichte zum Roman eingefügt"
+   git commit -m "Geschichte angepasst"
    git push
    ```
 
@@ -162,9 +164,10 @@ funktioniert sie im Unterordner `/Minecraft-Webgame/` genauso wie lokal.
 - **Tastatur am Laptop:** `1`–`9` wählt eine Antwort, im Quiz auch `A`–`D`.
 - **Sounds:** in `js/sound.js` (Tonfolgen in Hertz, Lautstärke in `VOLUME`). Im Startmenü
   lässt sich der Ton mit «Ton: an/aus» abschalten, die Einstellung wird gespeichert.
-- **Titel-Landschaft:** die Bilder `img/titel-*.svg`, Tempo in `css/style.css`
-  (`.sky__hills`, `.sky__mountains`, `.sky__clouds`). Bei «Bewegung reduzieren» im
-  Betriebssystem steht die Landschaft still.
+- **Titelbild:** die Insel mit Erdhütte, Apfelbaum und Muh vor dem Abendmeer mit eckiger Sonne
+  (`img/titel-*.svg`). Meer, Wellen und Wolken ziehen langsam vorbei, Tempo in
+  `css/style.css` (`.sky__sea`, `.sky__waves`, `.sky__clouds`). Bei «Bewegung reduzieren» im
+  Betriebssystem steht alles still.
 
 ## Erfolge
 
@@ -202,6 +205,7 @@ das Spiel läuft trotzdem.
   Original-Minecraft-Texturen, -Logos oder -Sounds verwendet.
 - **Sounds:** eigene Tonfolgen, die der Browser beim Spielen erzeugt. Keine Musik oder
   Geräusche aus Minecraft oder von anderen.
-- **Buchinhalt:** in eigenen Worten nacherzählt, ohne wörtliche Zitate.
+- **Buchinhalt:** nach «Minecraft – Die Insel» von Max Brooks, in eigenen Worten nacherzählt,
+  ohne wörtliche Zitate. Die Lektionen sind die Leitsätze der Buchkapitel.
 - Kein offizielles Minecraft-Produkt. Nicht von Mojang oder Microsoft genehmigt oder mit
   ihnen verbunden.

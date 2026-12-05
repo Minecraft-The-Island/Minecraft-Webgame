@@ -162,6 +162,10 @@ a.btn {
 }
 
 /* Kapitel */
+.k-source {
+  margin: -10px 0 10px;
+}
+
 .k-lesson {
   margin: 0 0 14px;
   padding: 12px 16px;

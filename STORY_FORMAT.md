@@ -15,7 +15,7 @@ ein anderer Claude-Chat aus euren Kapitelzusammenfassungen eine passende `story.
 ```json
 {
   "meta": { "titel": "", "autor": "", "untertitel": "", "schluss": "" },
-  "kapitel": [ { "nr": 1, "titel": "", "lektion": "" } ],
+  "kapitel": [ { "nr": 1, "titel": "", "buchkapitel": "optional", "lektion": "" } ],
   "start": "k1s1",
   "szenen": [
     { "id": "k1s1", "kapitel": 1, "text": "", "bild": "optional",
@@ -28,8 +28,8 @@ ein anderer Claude-Chat aus euren Kapitelzusammenfassungen eine passende `story.
 }
 ```
 
-Ein vollständiges Beispiel ist die mitgelieferte `story.json` (eine erfundene
-Platzhalter-Geschichte mit 3 Kapiteln, 6 Szenen und 2 Quizfragen).
+Ein vollständiges Beispiel ist die `story.json` im Projekt: «Die Insel» nach dem Roman
+von Max Brooks, mit 8 Spielkapiteln, 17 Szenen und 8 Quizfragen.
 
 ---
 
@@ -50,6 +50,7 @@ Wenn ihr etwas nicht anzeigen wollt, das Feld nicht löschen, sondern leer lasse
 |-----------|-----------------------------------------------------------------------------------------------|
 | `nr`      | Kapitelnummer: ganze Zahl ab 1, **ohne** Anführungszeichen, jede Nummer nur einmal.            |
 | `titel`   | Kapitelname. Erscheint oben in der Szene, in der Kapitelübersicht und auf der Buchseite.       |
+| `buchkapitel` | **Optional.** Welche Buchkapitel im Spielkapitel stecken, z. B. `"Kapitel 3 bis 5"`. Erscheint als «Im Buch: …» auf der Buchseite, in der Kapitelübersicht und in der Story-Karte. |
 | `lektion` | Text der **Buch-und-Feder-Seite**, die erscheint, wenn man das Kapitel **betritt**.           |
 
 Wichtig zur Lektion: Sie wird **am Anfang** des Kapitels gezeigt (bei Kapitel 1 direkt nach
@@ -268,7 +269,7 @@ REGELN FÜR DEN INHALT
 FORMAT (genau so, keine zusätzlichen Felder)
 {
   "meta": { "titel": "", "autor": "", "untertitel": "", "schluss": "" },
-  "kapitel": [ { "nr": 1, "titel": "", "lektion": "" } ],
+  "kapitel": [ { "nr": 1, "titel": "", "buchkapitel": "Kapitel 1 bis 3", "lektion": "" } ],
   "start": "k1s1",
   "szenen": [
     { "id": "k1s1", "kapitel": 1, "text": "",
@@ -285,6 +286,7 @@ Zum Format:
   «nach dem Roman von [VORNAME NACHNAME]». "untertitel" = kurzer, motivierender Spruch
   (höchstens 30 Zeichen).
 - Szenen-IDs: "k<Kapitelnummer>s<Szenennummer>", z. B. "k1s1", "k1s2", "k2s1".
+- "buchkapitel" = welche Buchkapitel im Spielkapitel stecken, z. B. "Prolog bis Kapitel 2".
 - "nr", "kapitel" und "richtig" sind Zahlen ohne Anführungszeichen.
 - Jede Wahl hat entweder "next" ODER "gameOver", nie beides.
 - Das Feld "bild" weglassen – Bilder fügen wir selbst hinzu.

@@ -24,7 +24,7 @@
   var KNOWN_KEYS = {
     root: ['meta', 'kapitel', 'start', 'szenen', 'quiz'],
     meta: ['titel', 'autor', 'untertitel', 'schluss'],
-    kapitel: ['nr', 'titel', 'lektion'],
+    kapitel: ['nr', 'titel', 'buchkapitel', 'lektion'],
     szene: ['id', 'kapitel', 'text', 'bild', 'choices'],
     choice: ['text', 'next', 'gameOver'],
     quiz: ['frage', 'antworten', 'richtig']
@@ -332,6 +332,9 @@
           where = 'Kapitel ' + k.nr;
         }
         if (!isFilledStr(k.titel)) err(where + ': "titel" fehlt oder ist leer.');
+        if (hasOwn(k, 'buchkapitel') && !isStr(k.buchkapitel)) {
+          err(where + ': "buchkapitel" muss Text sein, z. B. "Kapitel 3 bis 5".');
+        }
         if (hasOwn(k, 'lektion') && !isStr(k.lektion)) {
           err(where + ': "lektion" muss Text sein.');
         } else if (!isFilledStr(k.lektion)) {
