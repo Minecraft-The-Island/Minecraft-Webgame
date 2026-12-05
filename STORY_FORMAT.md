@@ -157,6 +157,10 @@ Das Skript meldet:
 Am Schluss zeigt es eine Übersicht: Kapitel, Szenen pro Kapitel, Enden, Anzahl
 Game-Over-Wahlen, kürzester Weg bis zum Ende und Anzahl Quizfragen.
 
+Ohne Terminal geht es mit der **Story-Karte** (`karte.html`): Sie zeigt dieselben Fehler und
+Warnungen, dazu die ganze Geschichte mit Lösungsweg. Über «Andere Datei prüfen» kann man
+eine neue `story.json` direkt im Browser prüfen, ohne sie hochzuladen.
+
 ---
 
 ## Prompt für einen anderen Claude-Chat
@@ -167,8 +171,8 @@ So geht's:
 2. Den Prompt unten kopieren und alles in **[ECKIGEN KLAMMERN]** ersetzen, vor allem
    eure Kapitelzusammenfassungen einfügen.
 3. Die Antwort als `story.json` speichern (die alte Datei ersetzen).
-4. `node check-story.js` ausführen und Fehler beheben (oder die Meldungen an Claude
-   zurückgeben: «Behebe diese Fehler: …»).
+4. Mit `node check-story.js` oder der Story-Karte (`karte.html`) prüfen und Fehler beheben
+   (oder die Meldungen an Claude zurückgeben: «Behebe diese Fehler: …»).
 5. Lokal testen (siehe `README.md`) und **den Inhalt mit dem Buch vergleichen**. Die KI kann
    sich irren – ihr kennt das Buch.
 

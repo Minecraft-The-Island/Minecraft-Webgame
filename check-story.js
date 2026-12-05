@@ -21,6 +21,14 @@ var useColor = process.stdout.isTTY && !process.env.NO_COLOR;
 function paint(code, text) {
   return useColor ? '\u001b[' + code + 'm' + text + '\u001b[0m' : text;
 }
+// In GitHub Actions erscheinen Fehler/Warnungen zusätzlich als Markierung im Lauf
+var inActions = process.env.GITHUB_ACTIONS === 'true';
+function annotate(level, title, message) {
+  if (!inActions) return;
+  var clean = String(message).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+  console.log('::' + level + ' title=' + title + '::' + clean);
+}
+
 var red = paint.bind(null, '31');
 var yellow = paint.bind(null, '33');
 var green = paint.bind(null, '32');
@@ -35,6 +43,7 @@ console.log('');
 
 if (!fs.existsSync(file)) {
   console.log(red('✗ Datei nicht gefunden: ' + file));
+  annotate('error', 'story.json', 'Datei nicht gefunden: ' + shown);
   process.exit(2);
 }
 
@@ -52,6 +61,8 @@ if (!parsed.ok) {
   console.log('');
   console.log(dim('Tipps: Komma nach dem letzten Eintrag? Komma zwischen zwei Einträgen vergessen?'));
   console.log(dim('       Gerade Anführungszeichen " im Text als \\" schreiben oder «…» verwenden.'));
+  annotate('error', 'story.json ist kein gültiges JSON',
+    (e.line ? 'Zeile ' + e.line + ', Spalte ' + e.column + ': ' : '') + e.message);
   process.exit(2);
 }
 
@@ -75,12 +86,18 @@ if (story && Array.isArray(story.szenen)) {
 
 if (errors.length) {
   console.log(red(bold('✗ ' + errors.length + ' Fehler')));
-  errors.forEach(function (m) { console.log(red('  • ') + m); });
+  errors.forEach(function (m) {
+    console.log(red('  • ') + m);
+    annotate('error', 'story.json', m);
+  });
   console.log('');
 }
 if (warnings.length) {
   console.log(yellow(bold('! ' + warnings.length + (warnings.length === 1 ? ' Warnung' : ' Warnungen'))));
-  warnings.forEach(function (m) { console.log(yellow('  • ') + m); });
+  warnings.forEach(function (m) {
+    console.log(yellow('  • ') + m);
+    annotate('warning', 'story.json', m);
+  });
   console.log('');
 }
 

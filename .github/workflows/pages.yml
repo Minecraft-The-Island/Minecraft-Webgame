@@ -1,0 +1,59 @@
+# Prüft story.json bei jedem Push und veröffentlicht die Seite nur,
+# wenn keine Fehler gefunden wurden. So kann eine kaputte story.json
+# die Live-Seite nie lahmlegen.
+#
+# Voraussetzung (einmalig): Settings → Pages → Source: «GitHub Actions»
+
+name: Prüfen und veröffentlichen
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  pruefen:
+    name: story.json prüfen
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v5
+
+      - name: story.json prüfen
+        run: node check-story.js
+
+  veroeffentlichen:
+    name: Auf GitHub Pages veröffentlichen
+    needs: pruefen
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v5
+
+      - name: Pages vorbereiten
+        uses: actions/configure-pages@v5
+
+      - name: Dateien hochladen
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: .
+
+      - name: Veröffentlichen
+        id: deployment
+        uses: actions/deploy-pages@v4

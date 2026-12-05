@@ -13,6 +13,7 @@
   <link rel="preload" href="fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
   <script src="js/story-validator.js" defer></script>
+  <script src="js/sound.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
 <body>
@@ -46,6 +47,15 @@
 
     <!-- Hauptmenü -->
     <section id="screen-menu" class="screen screen--menu" hidden aria-labelledby="menu-title">
+      <!-- Animierte Landschaft (eigene Pixel-Art), rein dekorativ -->
+      <div class="sky" aria-hidden="true">
+        <div class="sky__stars"></div>
+        <img class="sky__moon" src="img/titel-mond.svg" alt="" width="16" height="16">
+        <div class="sky__clouds"></div>
+        <div class="sky__mountains"></div>
+        <div class="sky__hills"></div>
+        <div class="sky__shade"></div>
+      </div>
       <div class="menu">
         <header class="logo">
           <h1 id="menu-title" class="logo__title" tabindex="-1"></h1>
@@ -56,8 +66,12 @@
           <button type="button" class="btn" id="btn-start">Spiel starten</button>
           <button type="button" class="btn" id="btn-continue" disabled>Weiterspielen</button>
           <button type="button" class="btn" id="btn-chapters">Kapitel</button>
+          <button type="button" class="btn" id="btn-achievements">Erfolge</button>
         </nav>
         <p id="menu-status" class="menu__status" aria-live="polite"></p>
+        <button type="button" class="btn btn--small btn--sound" id="btn-sound" aria-pressed="true">
+          <img src="img/ton.svg" alt="" width="12" height="12"><span id="sound-label">Ton: an</span>
+        </button>
       </div>
       <footer class="footer">
         Kein offizielles Minecraft-Produkt. Nicht von Mojang oder Microsoft genehmigt oder mit ihnen verbunden.
@@ -131,6 +145,18 @@
       </div>
     </section>
 
+    <!-- Erfolge -->
+    <section id="screen-achievements" class="screen" hidden aria-labelledby="achievements-title">
+      <div class="wrap">
+        <h1 id="achievements-title" class="screen-title" tabindex="-1">Erfolge</h1>
+        <p class="screen-hint" id="achievements-count"></p>
+        <ul id="achievement-list" class="achievement-list"></ul>
+        <div class="btn-col">
+          <button type="button" class="btn" id="btn-achievements-back">Zurück</button>
+        </div>
+      </div>
+    </section>
+
     <!-- Ende -->
     <section id="screen-end" class="screen" hidden aria-labelledby="end-title">
       <div class="wrap">
@@ -177,6 +203,9 @@
         </div>
       </div>
     </section>
+
+    <!-- Einblendung «Erfolg erzielt!» -->
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
 
     <!-- Bestätigung -->
     <dialog id="confirm-dialog" class="dialog" aria-labelledby="confirm-title">
