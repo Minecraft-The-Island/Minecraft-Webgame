@@ -6,6 +6,8 @@
  *
  *   StoryValidator.validate(story)   -> { errors: [...], warnings: [...] }
  *   StoryValidator.analyze(story)    -> Graph-Infos (Distanzen, Enden, Kapitelstarts)
+ *   StoryValidator.solutionPath(graph, start) -> kürzester Weg zum Ende
+ *   StoryValidator.estimatePlaytime(story)    -> { minutes, seconds, words, scenes, target }
  *   StoryValidator.parseJson(text)   -> { ok, data } oder { ok:false, error:{ message, line, column, snippet } }
  */
 (function (root, factory) {
@@ -167,6 +169,101 @@
       bfsOrder: bfsOrder,
       chapterEntry: chapterEntry,
       maxDist: maxDist
+    };
+  }
+
+  // Kürzester Weg vom Start zu einem Ende («Lösungsweg»):
+  // [{ id, choice }, …, { id: Ende, choice: null }] oder null
+  function solutionPath(graph, start) {
+    if (!graph || !hasOwn(graph.distEnd, start)) return null;
+    var steps = [];
+    var id = start;
+    while (graph.distEnd[id] > 0 && steps.length < 10000) {
+      var pick = null;
+      var choices = Array.isArray(graph.byId[id].choices) ? graph.byId[id].choices : [];
+      for (var i = 0; i < choices.length && !pick; i++) {
+        var c = choices[i];
+        if (isObj(c) && isStr(c.next) && graph.distEnd[c.next] === graph.distEnd[id] - 1) pick = c;
+      }
+      if (!pick) break;
+      steps.push({ id: id, choice: pick });
+      id = pick.next;
+    }
+    steps.push({ id: id, choice: null });
+    return steps;
+  }
+
+  /* -------------------------------------------------------------- Spielzeit */
+
+  // Grobe Schätzung für einen Durchgang auf dem Lösungsweg: lesen mit ca.
+  // 160 Wörtern pro Minute, pro Klick 4 Sekunden (inkl. Überlegen), bei jeder
+  // vierten Entscheidung ein Tod mit Respawn, dazu Lektionen, Schluss und Quiz.
+  var TARGET_MINUTES = 15;
+  var WORDS_PER_SECOND = 160 / 60;
+  var CLICK_SECONDS = 4;
+  var DEATH_RATE = 0.25;
+
+  function countWords(v) {
+    if (!isStr(v)) return 0;
+    return v.split(/\s+/).filter(function (w) { return /[0-9A-Za-zÀ-ÿ]/.test(w); }).length;
+  }
+
+  function estimatePlaytime(story, graph) {
+    graph = graph || analyze(story);
+    var path = solutionPath(graph, story && story.start);
+    if (!path) return null;
+
+    var chapters = {};
+    (Array.isArray(story.kapitel) ? story.kapitel : []).forEach(function (k) {
+      if (isObj(k) && !hasOwn(chapters, k.nr)) chapters[k.nr] = k;
+    });
+
+    var words = 0;
+    var clicks = 0;
+    var overWords = 0;
+    var overCount = 0;
+    var seenChapter = {};
+    path.forEach(function (step) {
+      var s = graph.byId[step.id];
+      if (!hasOwn(seenChapter, s.kapitel) && hasOwn(chapters, s.kapitel)) {
+        seenChapter[s.kapitel] = true;
+        words += countWords(chapters[s.kapitel].titel) + countWords(chapters[s.kapitel].lektion);
+        clicks++;
+      }
+      words += countWords(s.text);
+      clicks++;
+      (Array.isArray(s.choices) ? s.choices : []).forEach(function (c) {
+        if (!isObj(c)) return;
+        words += countWords(c.text);
+        if (isStr(c.gameOver)) {
+          overWords += countWords(c.gameOver);
+          overCount++;
+        }
+      });
+    });
+
+    var deaths = overCount ? (path.length - 1) * DEATH_RATE : 0;
+    words += deaths * (overWords / overCount || 0);
+    clicks += deaths;
+
+    if (isObj(story.meta)) {
+      words += countWords(story.meta.schluss);
+      clicks++;
+    }
+    (Array.isArray(story.quiz) ? story.quiz : []).forEach(function (f) {
+      if (!isObj(f)) return;
+      words += countWords(f.frage);
+      (Array.isArray(f.antworten) ? f.antworten : []).forEach(function (a) { words += countWords(a); });
+      clicks += 2; // antworten + weiter
+    });
+
+    var seconds = words / WORDS_PER_SECOND + clicks * CLICK_SECONDS;
+    return {
+      seconds: Math.round(seconds),
+      minutes: Math.max(1, Math.round(seconds / 60)),
+      words: Math.round(words),
+      scenes: path.length,
+      target: TARGET_MINUTES
     };
   }
 
@@ -368,6 +465,11 @@
         if (stuck.length) {
           warn('Von diesen Szenen aus kommt man nie zu einem Ende (Schleife): ' + stuck.map(q).join(', ') + '.');
         }
+        var time = errors.length ? null : estimatePlaytime(story, g);
+        if (time && time.minutes > TARGET_MINUTES) {
+          warn('Geschätzte Spielzeit ca. ' + time.minutes + ' Minuten – Ziel sind höchstens ' + TARGET_MINUTES +
+            '. Texte kürzen oder Kapitel zusammenlegen.');
+        }
       }
     }
 
@@ -455,6 +557,8 @@
   return {
     validate: validate,
     analyze: analyze,
+    solutionPath: solutionPath,
+    estimatePlaytime: estimatePlaytime,
     progressOf: progressOf,
     parseJson: parseJson
   };

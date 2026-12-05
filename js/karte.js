@@ -140,20 +140,27 @@
     });
     var ends = graph.ends.filter(function (id) { return graph.distStart[id] !== undefined; });
     var shortest = graph.distEnd[story.start];
+    var time = V.estimatePlaytime(story, graph);
     [
       [Array.isArray(story.kapitel) ? story.kapitel.length : 0, 'Kapitel'],
       [graph.order.length, 'Szenen'],
       [ends.length, ends.length === 1 ? 'Ende' : 'Enden'],
       [traps, 'Fallen (Game Over)'],
-      [shortest === undefined ? '–' : shortest, 'Entscheidungen bis zum Ende'],
-      [Array.isArray(story.quiz) ? story.quiz.length : 0, 'Quizfragen']
+      [shortest === undefined ? '–' : shortest, 'Schritte bis zum Ende'],
+      [Array.isArray(story.quiz) ? story.quiz.length : 0, 'Quizfragen'],
+      [time ? '~' + time.minutes : '–', 'Minuten Spielzeit (geschätzt)', time && time.minutes > time.target]
     ].forEach(function (item) {
-      var box = el('div', 'panel k-stat');
+      var box = el('div', 'panel k-stat' + (item[2] ? ' k-stat--over' : ''));
       box.appendChild(el('span', 'k-stat__num', item[0]));
       box.appendChild(el('span', 'k-stat__label', item[1]));
       grid.appendChild(box);
     });
     s.appendChild(grid);
+    if (time) {
+      s.appendChild(el('p', 'k-hint',
+        'Spielzeit: ein Durchgang auf dem Lösungsweg mit Lektionen, ein paar Toden, Schluss und Quiz ' +
+        '(ca. ' + time.words + ' Wörter). Ziel: höchstens ' + time.target + ' Minuten.'));
+    }
   }
 
   // Kürzester Weg vom Start zu einem Ende – das ist der «Lösungsweg»
@@ -161,29 +168,14 @@
     if (graph.distEnd[story.start] === undefined) return;
     var s = section('Lösungsweg');
     var list = el('ol', 'panel k-path');
-    var id = story.start;
-    var guard = 0;
-    while (graph.distEnd[id] > 0 && guard++ < 1000) {
-      var sc = graph.byId[id];
-      var pick = null;
-      (sc.choices || []).forEach(function (c) {
-        if (!pick && isObj(c) && typeof c.next === 'string' && graph.distEnd[c.next] === graph.distEnd[id] - 1) pick = c;
-      });
-      if (!pick) break;
-      var item = el('li');
-      var link = el('a', 'k-link', id);
-      link.href = '#' + anchor(id);
+    V.solutionPath(graph, story.start).forEach(function (step) {
+      var item = el('li', step.choice ? null : 'k-path__end');
+      var link = el('a', 'k-link', step.id);
+      link.href = '#' + anchor(step.id);
       item.appendChild(link);
-      item.appendChild(document.createTextNode(': «' + pick.text + '»'));
+      item.appendChild(document.createTextNode(step.choice ? ': «' + step.choice.text + '»' : ': Ende der Geschichte'));
       list.appendChild(item);
-      id = pick.next;
-    }
-    var last = el('li', 'k-path__end');
-    var endLink = el('a', 'k-link', id);
-    endLink.href = '#' + anchor(id);
-    last.appendChild(endLink);
-    last.appendChild(document.createTextNode(': Ende der Geschichte'));
-    list.appendChild(last);
+    });
     s.appendChild(list);
   }
 

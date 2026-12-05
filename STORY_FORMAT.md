@@ -128,6 +128,34 @@ Szene, die es nicht mehr gibt, wird er automatisch verworfen.
 
 ---
 
+## Umfang und Spielzeit
+
+Ziel: **ein Durchgang dauert höchstens 15 Minuten.** Die Zeit hängt vor allem an der Zahl
+der Szenen und an der Textlänge. Ein langes Buch passt darum nicht 1:1 hinein:
+**mehrere Buchkapitel werden zu einem Spielkapitel zusammengefasst** (z. B. 23 Buchkapitel
+→ 7–8 Spielkapitel mit je ca. 3 Buchkapiteln). Die Grenzen legt man am besten an
+Wendepunkte der Handlung.
+
+| Feld                  | Richtwert                                           |
+|-----------------------|-----------------------------------------------------|
+| Spielkapitel          | 7–8                                                 |
+| Szenen pro Kapitel    | 2 (also 14–16 Szenen insgesamt)                     |
+| Szenentext            | 3–4 kurze Sätze, höchstens ca. 60 Wörter             |
+| Wahl                  | 2–3 pro Szene, je höchstens ca. 80 Zeichen           |
+| `gameOver`-Erklärung  | 1–2 Sätze, höchstens ca. 30 Wörter                   |
+| `lektion`             | 1–2 Sätze, höchstens ca. 30 Wörter                   |
+| `schluss`             | 2–3 Sätze                                           |
+| Quizfragen            | 8                                                   |
+
+Damit kommt man auf etwa **13–14 Minuten**. Zum Vergleich: 23 Kapitel mit je 1 Szene
+wären schon ca. 24 Minuten, mit je 2 Szenen ca. 40 Minuten.
+
+`check-story.js` und die Story-Karte **schätzen die Spielzeit** (Lösungsweg lesen mit ca.
+160 Wörtern pro Minute, ein paar Tode, Lektionen, Schluss und Quiz) und warnen, wenn sie
+über 15 Minuten liegt.
+
+---
+
 ## JSON-Stolperfallen
 
 - **Kommas:** zwischen zwei Einträgen ja, **nach dem letzten Eintrag nein**.
@@ -152,10 +180,11 @@ Das Skript meldet:
   Szene, in der jede Wahl zum Tod führt, oder ein `richtig`, das ausserhalb der Antworten liegt.
 - **Warnungen** (gelb): Das Spiel läuft, aber etwas ist wahrscheinlich nicht gewollt, z. B.
   Szenen, die man nie erreicht, Tippfehler in Feldnamen (`gameover` statt `gameOver`),
-  fehlende Bilder oder mehrere «richtige» Wahlen in einer Szene.
+  fehlende Bilder, mehrere «richtige» Wahlen in einer Szene oder eine geschätzte Spielzeit
+  über 15 Minuten.
 
 Am Schluss zeigt es eine Übersicht: Kapitel, Szenen pro Kapitel, Enden, Anzahl
-Game-Over-Wahlen, kürzester Weg bis zum Ende und Anzahl Quizfragen.
+Game-Over-Wahlen, kürzester Weg bis zum Ende, Anzahl Quizfragen und geschätzte Spielzeit.
 
 Ohne Terminal geht es mit der **Story-Karte** (`karte.html`): Sie zeigt dieselben Fehler und
 Warnungen, dazu die ganze Geschichte mit Lösungsweg. Über «Andere Datei prüfen» kann man
@@ -176,9 +205,10 @@ So geht's:
 5. Lokal testen (siehe `README.md`) und **den Inhalt mit dem Buch vergleichen**. Die KI kann
    sich irren – ihr kennt das Buch.
 
-Tipp bei langen Büchern: Wenn die Antwort mittendrin abbricht, bittet Claude, die Datei als
-Download zu erstellen, oder lasst sie in zwei Teilen erstellen (Kapitel 1–5, dann 6–10) und
-fügt die Listen `kapitel`, `szenen` und `quiz` zusammen.
+Der Prompt fasst die Buchkapitel automatisch zu Spielkapiteln zusammen (siehe «Umfang und
+Spielzeit»). Claude listet am Schluss auf, welche Buchkapitel in welchem Spielkapitel
+stecken – das solltet ihr kurz kontrollieren. Wenn die Antwort mittendrin abbricht, bittet
+Claude, die Datei als Download zu erstellen.
 
 ```text
 Du hilfst mir bei einem Schulprojekt. Wir bauen eine interaktive «Wähle deinen Weg»-Geschichte
@@ -189,10 +219,21 @@ ANGABEN
 - Autor/in des Romans: [VORNAME NACHNAME]
 - Zielgruppe: [z. B. 8. Klasse, ca. 14 Jahre]
 - Man spielt aus der Sicht von: [NAME DER HAUPTFIGUR]
+- Anzahl Buchkapitel: [z. B. 23]
+- Anzahl Spielkapitel: [z. B. 7–8]
 - Anzahl Quizfragen: [z. B. 8]
+- Ein Durchgang soll höchstens 15 Minuten dauern.
 
 KAPITELZUSAMMENFASSUNGEN
 [HIER EURE ZUSAMMENFASSUNGEN EINFÜGEN – pro Kapitel ein Abschnitt mit Nummer und Titel]
+
+UMFANG
+- Fasse die Buchkapitel zu der oben genannten Anzahl Spielkapitel zusammen. Lege die
+  Grenzen an Wendepunkte der Handlung, nicht stur alle 3 Kapitel. Nummeriere die
+  Spielkapitel neu ab 1.
+- Pro Spielkapitel genau 2 Szenen (beim letzten Spielkapitel darf die zweite Szene das
+  Ende sein). Wähle die wichtigsten Entscheidungsmomente der zusammengefassten Kapitel.
+- Lieber kurz und spannend als vollständig: Nebenhandlungen weglassen.
 
 REGELN FÜR DEN INHALT
 1. Schreibe alles in eigenen Worten. Keine wörtlichen Zitate aus dem Buch – auch keine
@@ -200,22 +241,23 @@ REGELN FÜR DEN INHALT
 2. Halte dich an die Handlung aus meinen Zusammenfassungen. Erfinde nichts dazu, was die
    Handlung verändert. Wenn etwas in den Zusammenfassungen fehlt, lass es weg statt zu raten.
 3. Die Spielerin oder der Spieler ist die Hauptfigur. Szenentexte in der Du-Form
-   («Du stehst am Hafen …»), 2 bis 5 Sätze, spannend und passend für die Zielgruppe.
-4. Pro Kapitel 2 bis 4 Szenen, je nach Länge der Zusammenfassung. Jede Szene endet an
-   einem Entscheidungsmoment aus dem Buch.
+   («Du stehst am Hafen …»), 3 bis 4 kurze Sätze, HÖCHSTENS 60 Wörter, spannend und
+   passend für die Zielgruppe. Was zwischen zwei Szenen passiert, in einem Halbsatz
+   überbrücken.
+4. Jede Szene endet an einem Entscheidungsmoment aus dem Buch.
 5. Jede Szene ausser der letzten hat 2 oder 3 Wahlmöglichkeiten:
    - GENAU EINE Wahl folgt dem Buch. Sie bekommt "next" mit der ID der nächsten Szene.
    - Die anderen 1–2 Wahlen sind plausible, aber falsche Entscheidungen. Sie bekommen
-     "gameOver" mit einer Erklärung in 1–3 Sätzen: was im Buch WIRKLICH passiert und warum
-     die falsche Wahl schiefgegangen wäre. Beginne mit «Im Buch …».
+     "gameOver" mit einer Erklärung in 1–2 Sätzen (höchstens 30 Wörter): was im Buch
+     WIRKLICH passiert und warum die falsche Wahl schiefgegangen wäre. Beginne mit «Im Buch …».
    - Die falschen Wahlen sollen nicht albern sein, sondern zum Nachdenken anregen.
    - Die richtige Wahl steht nicht immer an derselben Position.
    - Wahltexte höchstens ca. 80 Zeichen.
 6. Die letzte Szene der Geschichte hat KEIN Feld "choices" – das markiert das Ende.
-7. "lektion" (pro Kapitel, 1–3 Sätze) wird beim BETRETEN des Kapitels angezeigt. Formuliere
-   sie als Leitgedanke («Achte in diesem Kapitel darauf, …») und verrate nicht, welche Wahl
-   richtig ist.
-8. "schluss": 2–4 Sätze Rückblick auf die ganze Geschichte und was man daraus lernen kann.
+7. "lektion" (pro Spielkapitel, 1–2 Sätze, höchstens 30 Wörter) wird beim BETRETEN des
+   Kapitels angezeigt. Formuliere sie als Leitgedanke («Achte in diesem Kapitel darauf, …»)
+   und verrate nicht, welche Wahl richtig ist. Kapiteltitel kurz (höchstens ca. 25 Zeichen).
+8. "schluss": 2–3 Sätze Rückblick auf die ganze Geschichte und was man daraus lernen kann.
 9. "quiz": Fragen zum Inhalt des Buches mit je 3 Antworten. "richtig" ist die Position der
    richtigen Antwort, gezählt ab 0 (0 = erste Antwort). Verteile die richtigen Antworten
    auf verschiedene Positionen.
@@ -256,9 +298,13 @@ BEVOR DU ANTWORTEST, PRÜFE SELBST
   Szene erreichbar?
 - Hat jede Szene ausser der letzten genau eine Wahl mit "next"?
 - Liegt jedes "richtig" zwischen 0 und Anzahl Antworten minus 1?
+- Hält jeder Szenentext die 60 Wörter ein?
 
 AUSGABE
 Gib die fertige story.json als Datei zum Herunterladen aus. Falls das nicht geht: als einen
-einzigen Codeblock. Schreib danach in 2–3 Sätzen, an welchen Stellen du dir unsicher warst,
-damit wir sie im Buch nachprüfen können.
+einzigen Codeblock. Schreib danach:
+1. eine kurze Liste, welche Buchkapitel in welchem Spielkapitel stecken
+   (z. B. «Spielkapitel 1 = Buchkapitel 1–3»),
+2. in 2–3 Sätzen, an welchen Stellen du dir unsicher warst, damit wir sie im Buch
+   nachprüfen können.
 ```

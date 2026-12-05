@@ -126,6 +126,11 @@ if (!errors.length) {
   console.log('  Game-Over-Wahlen: ' + gameOvers);
   console.log('  Kürzester Weg:    ' + shortest + (shortest === 1 ? ' Entscheidung' : ' Entscheidungen') + ' bis zum Ende');
   console.log('  Quizfragen:       ' + quizCount);
+  var time = V.estimatePlaytime(story, g);
+  if (time) {
+    var line = 'ca. ' + time.minutes + ' min (Ziel: höchstens ' + time.target + ' min, ' + time.words + ' Wörter)';
+    console.log('  Spielzeit:        ' + (time.minutes > time.target ? yellow(line) : line));
+  }
   console.log('');
 }
 

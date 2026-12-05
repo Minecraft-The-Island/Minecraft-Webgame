@@ -117,7 +117,7 @@ a.btn {
 /* Zahlen */
 .k-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
   gap: 10px;
 }
 
@@ -135,6 +135,11 @@ a.btn {
   font-size: 20px;
   color: var(--c-green);
   text-shadow: 2px 2px 0 #1b3d05;
+}
+
+.k-stat--over .k-stat__num {
+  color: #ff9a00;
+  text-shadow: 2px 2px 0 #4a2600;
 }
 
 .k-stat__label {
@@ -351,4 +356,8 @@ a.btn {
   background: rgba(0, 0, 0, 0.82);
   border: 4px dashed var(--c-yellow);
   pointer-events: none;
+}
+
+.k-stats + .k-hint {
+  margin: 10px 0 0;
 }
