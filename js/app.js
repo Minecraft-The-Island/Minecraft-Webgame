@@ -53,6 +53,8 @@
   var deathKeys = [];   // alle falschen Wahlen als "szenenId#index"
   var toastQueue = [];
   var toastBusy = false;
+  var screenShownAt = 0; // Zeitpunkt des letzten Bildschirmwechsels (für den Doppelklick-Schutz)
+  var CLICK_GUARD_MS = 350;
 
   function $(id) {
     return document.getElementById(id);
@@ -246,6 +248,7 @@
       el.classList.toggle('is-active', active);
     });
     currentScreen = name;
+    screenShownAt = Date.now();
     window.scrollTo(0, 0);
     var target = focusId ? $(focusId) : $('screen-' + name).querySelector('[tabindex="-1"]');
     if (target) {
@@ -255,6 +258,20 @@
         target.focus();
       }
     }
+  }
+
+  // Doppelklick-Schutz: Der zweite Klick eines Doppelklicks/Doppeltippens soll nicht
+  // gleich etwas auf dem neu aufgebauten Bildschirm auslösen. Nur Maus/Finger
+  // (e.detail > 0) – Tastatur und button.click() haben detail 0 und gehen immer durch.
+  function tooSoon(e) {
+    return !!e && e.detail > 0 && Date.now() - screenShownAt < CLICK_GUARD_MS;
+  }
+
+  function guarded(fn) {
+    return function (e) {
+      if (tooSoon(e)) return;
+      fn();
+    };
   }
 
   function percent(id) {
@@ -587,10 +604,10 @@
     box.textContent = '';
     var choices = Array.isArray(scene.choices) ? scene.choices : [];
     if (choices.length === 0) {
-      box.appendChild(makeButton('Zum Abschluss', showEnd, { className: 'btn--choice', key: '1' }));
+      box.appendChild(makeButton('Zum Abschluss', guarded(showEnd), { className: 'btn--choice', key: '1' }));
     } else {
       choices.forEach(function (choice, i) {
-        box.appendChild(makeButton(choice.text, function () { choose(choice, i); }, {
+        box.appendChild(makeButton(choice.text, guarded(function () { choose(choice, i); }), {
           className: 'btn--choice',
           key: String(i + 1)
         }));
@@ -692,9 +709,9 @@
         }
         b.setAttribute('aria-label', 'Kapitel ' + ch.nr + ': ' + ch.titel + (ch.nr === currentNr ? ' (aktueller Spielstand)' : ''));
         b.setAttribute('data-sfx', 'none');
-        b.addEventListener('click', function () {
+        b.addEventListener('click', guarded(function () {
           enterScene(entry, { lesson: true, jump: true });
-        });
+        }));
       } else {
         title.textContent = '???';
       }
@@ -804,7 +821,7 @@
     var box = $('quiz-answers');
     box.textContent = '';
     f.antworten.forEach(function (text, i) {
-      box.appendChild(makeButton(text, function () { answerQuestion(i); }, {
+      box.appendChild(makeButton(text, guarded(function () { answerQuestion(i); }), {
         className: 'btn--choice',
         key: String.fromCharCode(65 + i)
       }));
@@ -1097,13 +1114,13 @@
       sfx('seite');
       showLesson(chapterByNr[graph.byId[state.current].kapitel], renderScene);
     });
-    bind('btn-respawn', respawn);
-    bind('btn-death-menu', renderMenu);
-    bind('btn-lesson-next', function () {
+    bind('btn-respawn', guarded(respawn));
+    bind('btn-death-menu', guarded(renderMenu));
+    bind('btn-lesson-next', guarded(function () {
       var fn = lessonNext;
       lessonNext = null;
       (fn || renderScene)();
-    });
+    }));
     bind('btn-chapters-back', renderMenu);
     bind('btn-reset', resetProgress);
     bind('btn-quiz', startQuiz);
