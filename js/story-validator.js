@@ -590,10 +590,10 @@
           }
           if (!isFilledStr(a.name)) err(where + ': "name" fehlt oder ist leer.');
           if (!isFilledStr(a.text)) err(where + ': "text" fehlt oder ist leer.');
-          if (hasOwn(a, 'icon') && !/^[a-z0-9-]+$/.test(String(a.icon))) {
+          if (hasOwn(a, 'icon') && !(isStr(a.icon) && /^[a-z0-9-]+$/.test(a.icon))) {
             err(where + ': "icon" ist der Name einer Datei img/erfolg-NAME.svg, nur Kleinbuchstaben, Zahlen und "-".');
           }
-          if (!hasOwn(ACHIEVEMENT_TYPES, a.typ)) {
+          if (!isStr(a.typ) || !hasOwn(ACHIEVEMENT_TYPES, a.typ)) {
             err(where + ': "typ" muss eines davon sein: ' + Object.keys(ACHIEVEMENT_TYPES).map(q).join(', ') +
               '. Gefunden: ' + JSON.stringify(a.typ) + '.');
             return;
