@@ -9,6 +9,7 @@
 
   var V = window.StoryValidator;
   var out = document.getElementById('k-out');
+  var localChosen = false; // Lokale Datei gewählt? Dann die Server-Antwort nicht mehr zeigen
 
   // Welche Datei? karte.html?datei=story-voll.json – nur einfache .json-Namen im selben Ordner
   var FILE = (function () {
@@ -95,17 +96,54 @@
 
     return {
       addWarning: function (m) {
+        if (s.parentNode !== out) return; // inzwischen wurde eine andere Datei gezeigt
         warnList.appendChild(el('li', null, m));
         update();
       }
     };
   }
 
-  // Gibt es die Bilder wirklich? (geht nur im Browser asynchron)
-  function checkImages(story, check) {
-    if (!isObj(story) || !Array.isArray(story.szenen)) return;
+  // Gibt es die Datei auf dem Server? Ruft onMissing nur bei einer klaren Antwort
+  // «nicht da» auf – ohne Server (file://) oder ohne Netz wird nichts gemeldet.
+  function checkFile(url, onMissing) {
+    function ask(method) {
+      return fetch(url, { method: method, cache: 'no-cache' });
+    }
+    ask('HEAD')
+      .then(function (res) {
+        // Manche Server kennen HEAD nicht – dann normal anfragen
+        return res.status === 405 || res.status === 501 ? ask('GET') : res;
+      })
+      .then(function (res) {
+        if (!res.ok) onMissing();
+      })
+      .catch(function () { /* nicht prüfbar */ });
+  }
+
+  // Gibt es die Bilder und verlinkten Dateien wirklich? (geht nur im Browser
+  // asynchron) – dieselben Prüfungen wie in check-story.js
+  function checkFiles(story, check) {
+    if (!isObj(story)) return;
+    V.achievementIcons(story).forEach(function (icon) {
+      checkFile('img/erfolg-' + icon + '.svg', function () {
+        check.addWarning('Erfolgs-Icon "img/erfolg-' + icon + '.svg" wurde nicht gefunden.');
+      });
+    });
+    if (isObj(story.meta)) {
+      [['erweiterung', 'seite'], ['freischalten', 'seite'], ['freischalten', 'datei']].forEach(function (p) {
+        var o = story.meta[p[0]];
+        var rel = isObj(o) && typeof o[p[1]] === 'string' ? o[p[1]] : '';
+        if (!rel || /^[a-z]+:\/\//i.test(rel)) return;
+        if (rel === './' || /\/$/.test(rel)) rel += 'index.html';
+        checkFile(rel.replace(/^\/+/, ''), function () {
+          check.addWarning('meta.' + p[0] + '.' + p[1] + ': "' + o[p[1]] + '" wurde nicht gefunden.');
+        });
+      });
+    }
+    if (!Array.isArray(story.szenen)) return;
     story.szenen.forEach(function (s) {
       if (!isObj(s) || !filled(s.bild)) return;
+      if (/^[a-z]+:\/\//i.test(s.bild)) return;
       var img = new Image();
       img.onerror = function () {
         check.addWarning('Szene "' + s.id + '": Bild "' + s.bild + '" wurde nicht gefunden (Gross-/Kleinschreibung beachten).');
@@ -415,7 +453,7 @@
     var story = parsed.data;
     var result = V.validate(story);
     var check = renderCheck(result);
-    checkImages(story, check);
+    checkFiles(story, check);
     if (!isObj(story)) return;
 
     try {
@@ -435,6 +473,7 @@
 
   function readFile(file) {
     if (!file) return;
+    localChosen = true;
     var reader = new FileReader();
     reader.onload = function () {
       render(String(reader.result), file.name + ' (lokale Datei, nicht hochgeladen)');
@@ -462,8 +501,11 @@
         if (!res.ok) throw new Error(FILE + ' wurde nicht gefunden (Fehler ' + res.status + ').');
         return res.text();
       })
-      .then(function (text) { render(text, FILE + ' auf dem Server'); })
+      .then(function (text) {
+        if (!localChosen) render(text, FILE + ' auf dem Server');
+      })
       .catch(function (e) {
+        if (localChosen) return;
         out.textContent = '';
         var msg = location.protocol === 'file:'
           ? 'Die Seite wurde direkt als Datei geöffnet. Starte einen lokalen Server (siehe README) oder wähle oben eine Datei aus.'

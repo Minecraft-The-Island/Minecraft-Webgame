@@ -358,9 +358,16 @@
       }
       checkLink(meta, 'erweiterung', ['titel', 'seite'], err, warn);
       checkLink(meta, 'freischalten', ['datei', 'seite'], err, warn);
-      if (isObj(meta.freischalten) && isFilledStr(meta.freischalten.datei) &&
-          !/\.json$/i.test(meta.freischalten.datei)) {
-        warn('meta.freischalten.datei sollte eine .json-Datei sein, z. B. "story.json".');
+      if (isObj(meta.freischalten) && isFilledStr(meta.freischalten.datei)) {
+        var datei = meta.freischalten.datei;
+        if (!/\.json$/i.test(datei)) {
+          warn('meta.freischalten.datei sollte eine .json-Datei sein, z. B. "story.json".');
+        }
+        // Gemerkt wird «durchgespielt» unter dem reinen Dateinamen (data-story der Seite)
+        if (/[\/\\]/.test(datei) && datei.charAt(0) !== '/' && !/^[a-z]+:\/\//i.test(datei)) {
+          warn('meta.freischalten.datei sollte nur der Dateiname sein, z. B. "story.json" – ohne "./" und ohne Ordner' +
+            (/^(?:\.\/)+[^\/\\]+$/.test(datei) ? ' ("./" wird ignoriert).' : ', sonst bleibt die Seite gesperrt.'));
+        }
       }
     }
 
@@ -583,10 +590,10 @@
           }
           if (!isFilledStr(a.name)) err(where + ': "name" fehlt oder ist leer.');
           if (!isFilledStr(a.text)) err(where + ': "text" fehlt oder ist leer.');
-          if (hasOwn(a, 'icon') && !/^[a-z0-9-]+$/.test(String(a.icon))) {
+          if (hasOwn(a, 'icon') && !(isStr(a.icon) && /^[a-z0-9-]+$/.test(a.icon))) {
             err(where + ': "icon" ist der Name einer Datei img/erfolg-NAME.svg, nur Kleinbuchstaben, Zahlen und "-".');
           }
-          if (!hasOwn(ACHIEVEMENT_TYPES, a.typ)) {
+          if (!isStr(a.typ) || !hasOwn(ACHIEVEMENT_TYPES, a.typ)) {
             err(where + ': "typ" muss eines davon sein: ' + Object.keys(ACHIEVEMENT_TYPES).map(q).join(', ') +
               '. Gefunden: ' + JSON.stringify(a.typ) + '.');
             return;

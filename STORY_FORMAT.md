@@ -88,6 +88,8 @@ Beim ersten Durchspielen erscheint die Meldung «Freigeschaltet!», danach führ
 Solange `datei` auf diesem Gerät nicht durchgespielt ist, zeigt die Seite «Noch gesperrt»
 mit `text` und einem Knopf zu `seite`. Im Startmenü der Vollversion führt «Normales Spiel»
 ebenfalls zu `seite`. Alle Pfade relativ schreiben (nicht mit `/` oder `http` beginnen).
+`datei` ist nur der **Dateiname** der anderen Geschichte im selben Ordner, z. B. `story.json`
+(ohne `./` und ohne Ordner) – sonst meldet die Prüfung eine Warnung.
 
 ## `kapitel` – Liste der Kapitel
 
