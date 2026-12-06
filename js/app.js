@@ -123,12 +123,17 @@
 
   // Gespeicherten Stand laden und gegen die aktuelle story.json prüfen
   function loadState() {
+    return readStored() || freshState();
+  }
+
+  // Stand aus dem Speicher lesen (null, wenn keiner da ist)
+  function readStored() {
     var s = freshState();
     var raw = storage.get(storageKey);
-    if (!raw) return s;
+    if (!raw) return null;
     try {
       var d = JSON.parse(raw);
-      if (!d || typeof d !== 'object') return s;
+      if (!d || typeof d !== 'object') return null;
       if (typeof d.current === 'string' && graph.byId[d.current]) s.current = d.current;
       if (Array.isArray(d.reached)) {
         s.reached = d.reached.filter(function (nr) { return !!chapterByNr[nr]; });
@@ -165,8 +170,75 @@
     return s;
   }
 
+  function union(a, b) {
+    var out = a.slice();
+    b.forEach(function (v) {
+      if (out.indexOf(v) === -1) out.push(v);
+    });
+    return out;
+  }
+
+  // Ein anderer Tab (oder eine alte Seite aus dem Zurück-Cache) kann inzwischen
+  // weitergekommen sein: Erreichtes nie verlieren. Listen werden vereinigt,
+  // Zähler und Bestwerte per Maximum. Der aktuelle Durchgang (Szene, Tode im
+  // Durchgang/Kapitel) gehört dem Tab, der gerade speichert.
+  function mergeStored(s, d) {
+    s.reached = union(s.reached, d.reached);
+    s.seenDeaths = union(s.seenDeaths, d.seenDeaths);
+    s.lessonsSeen = union(s.lessonsSeen, d.lessonsSeen);
+    s.cleanChapters = union(s.cleanChapters, d.cleanChapters);
+    s.achievements = union(s.achievements, d.achievements);
+    s.totalDeaths = Math.max(s.totalDeaths, d.totalDeaths, s.deaths);
+    s.finished = s.finished || d.finished;
+    s.flawless = s.flawless || d.flawless;
+    s.quizPerfect = s.quizPerfect || d.quizPerfect;
+    if (d.quizBest && (!s.quizBest || d.quizBest.score > s.quizBest.score)) {
+      s.quizBest = { score: d.quizBest.score, total: d.quizBest.total };
+    }
+  }
+
   function saveState() {
+    var d = readStored();
+    if (d) mergeStored(state, d);
     storage.set(storageKey, JSON.stringify(state));
+  }
+
+  // Stand neu laden, falls ihn inzwischen ein anderer Tab geändert hat (oder die
+  // Seite aus dem Zurück-Cache kommt), und den aktuellen Bildschirm neu aufbauen.
+  function refreshFromStorage() {
+    if (!story || !storage.available) return;
+    var dlg = $('confirm-dialog');
+    if (dlg && dlg.open) return;
+    if (currentScreen === 'locked') {
+      if (!isLocked()) {
+        state = loadState();
+        renderMenu();
+      }
+      return;
+    }
+    if (currentScreen === 'loading' || currentScreen === 'error') return;
+    var fresh = loadState();
+    if (JSON.stringify(fresh) === JSON.stringify(state)) return;
+    var oldCurrent = state.current;
+    state = fresh;
+    switch (currentScreen) {
+      case 'menu': renderMenu(); break;
+      case 'chapters': renderChapters(); break;
+      case 'achievements': renderAchievements(); break;
+      case 'scene':
+      case 'death':
+      case 'lesson':
+        // Anderswo weitergespielt (oder neu begonnen): dort weitermachen
+        if (state.current !== oldCurrent) {
+          lessonNext = null;
+          if (hasSave()) renderScene();
+          else renderMenu();
+        }
+        break;
+      default:
+        // Ende, Quiz, Ergebnis: laufende Anzeige nicht stören
+        break;
+    }
   }
 
   function hasSave() {
@@ -1074,7 +1146,7 @@
         window.history.replaceState(null, '', window.location.pathname);
       }
     }
-    if (meta.freischalten && !testUnlock && !isDone(meta.freischalten.datei)) {
+    if (!testUnlock && isLocked()) {
       renderLocked();
       return;
     }
@@ -1083,6 +1155,10 @@
   }
 
   /* ------------------------------------------------------------ Gesperrt */
+
+  function isLocked() {
+    return !!meta.freischalten && !isDone(meta.freischalten.datei);
+  }
 
   function renderLocked() {
     var f = meta.freischalten;
@@ -1142,6 +1218,18 @@
       if (!b || b.disabled || b.classList.contains('btn--choice')) return;
       if (b.getAttribute('data-sfx') === 'none') return;
       sfx('klick');
+    });
+
+    // Anderer Tab hat gespeichert, Tab wieder sichtbar oder Seite aus dem
+    // Zurück-Cache (Safari): Spielstand und Sperre neu prüfen
+    window.addEventListener('storage', function (e) {
+      if (e.key === null || e.key === storageKey || e.key.indexOf(DONE_PREFIX) === 0) refreshFromStorage();
+    });
+    window.addEventListener('pageshow', function (e) {
+      if (e.persisted) refreshFromStorage();
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') refreshFromStorage();
     });
 
     // Tastatur: 1–9 wählt eine Antwort (Szene) bzw. A–I / 1–9 im Quiz
