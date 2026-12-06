@@ -9,6 +9,7 @@
 
   var V = window.StoryValidator;
   var out = document.getElementById('k-out');
+  var localChosen = false; // Lokale Datei gewählt? Dann die Server-Antwort nicht mehr zeigen
 
   // Welche Datei? karte.html?datei=story-voll.json – nur einfache .json-Namen im selben Ordner
   var FILE = (function () {
@@ -435,6 +436,7 @@
 
   function readFile(file) {
     if (!file) return;
+    localChosen = true;
     var reader = new FileReader();
     reader.onload = function () {
       render(String(reader.result), file.name + ' (lokale Datei, nicht hochgeladen)');
@@ -462,8 +464,11 @@
         if (!res.ok) throw new Error(FILE + ' wurde nicht gefunden (Fehler ' + res.status + ').');
         return res.text();
       })
-      .then(function (text) { render(text, FILE + ' auf dem Server'); })
+      .then(function (text) {
+        if (!localChosen) render(text, FILE + ' auf dem Server');
+      })
       .catch(function (e) {
+        if (localChosen) return;
         out.textContent = '';
         var msg = location.protocol === 'file:'
           ? 'Die Seite wurde direkt als Datei geöffnet. Starte einen lokalen Server (siehe README) oder wähle oben eine Datei aus.'
