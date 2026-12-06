@@ -619,7 +619,7 @@
     }
     saveState();
     // Die Freischaltung ist die wichtigste Meldung: vor den Erfolgen zeigen
-    if (firstFinish && meta.erweiterung) {
+    if (firstFinish && meta.erweiterung && storage.available) {
       notify('Freigeschaltet!', meta.erweiterung.titel, 'img/schloss-offen.svg');
     }
     checkAchievements();
@@ -819,7 +819,9 @@
     var ext = meta.erweiterung;
     box.hidden = !ext;
     if (!ext) return;
-    var open = state.finished || isDone(STORY_URL);
+    // Ohne Speicher (z. B. blockierte Website-Daten) kann die Vollversion die
+    // Freischaltung nicht lesen – dann den Knopf auch hier nicht als offen zeigen
+    var open = storage.available && (state.finished || isDone(STORY_URL));
     var el = document.createElement(open ? 'a' : 'button');
     el.className = 'btn chapter-btn chapter-btn--extension';
     var star = document.createElement('img');
@@ -834,7 +836,9 @@
     sub.className = 'chapter-btn__sub';
     sub.textContent = open
       ? (filled(ext.text) ? ext.text : 'Jetzt spielen')
-      : 'Gesperrt – spiele die Geschichte einmal bis zum Ende.';
+      : !storage.available
+        ? 'Gesperrt – dieser Browser speichert keinen Fortschritt, darum kann nichts freigeschaltet werden.'
+        : 'Gesperrt – spiele die Geschichte einmal bis zum Ende.';
     title.appendChild(sub);
     el.appendChild(title);
     if (open) {
