@@ -45,6 +45,19 @@
       </div>
     </section>
 
+    <!-- Gesperrt (z. B. Vollversion vor dem ersten Durchspielen) -->
+    <section id="screen-locked" class="screen screen--soil" hidden aria-labelledby="locked-title">
+      <div class="wrap wrap--center">
+        <img class="locked__icon" src="img/schloss.svg" alt="" width="10" height="12">
+        <p class="kicker">Noch gesperrt</p>
+        <h1 id="locked-title" class="screen-title" tabindex="-1"></h1>
+        <p id="locked-text" class="screen-hint"></p>
+        <div class="btn-col">
+          <a class="btn" id="btn-locked-back" href="./">Zum normalen Spiel</a>
+        </div>
+      </div>
+    </section>
+
     <!-- Hauptmenü -->
     <section id="screen-menu" class="screen screen--menu" hidden aria-labelledby="menu-title">
       <!-- Animierte Landschaft (eigene Pixel-Art), rein dekorativ -->
@@ -71,9 +84,12 @@
           <button type="button" class="btn" id="btn-achievements">Erfolge</button>
         </nav>
         <p id="menu-status" class="menu__status" aria-live="polite"></p>
-        <button type="button" class="btn btn--small btn--sound" id="btn-sound" aria-pressed="true">
-          <img src="img/ton.svg" alt="" width="12" height="12"><span id="sound-label">Ton: an</span>
-        </button>
+        <div class="menu__small">
+          <button type="button" class="btn btn--small btn--sound" id="btn-sound" aria-pressed="true">
+            <img src="img/ton.svg" alt="" width="12" height="12"><span id="sound-label">Ton: an</span>
+          </button>
+          <a class="btn btn--small" id="btn-home" href="./" hidden>Normales Spiel</a>
+        </div>
       </div>
       <footer class="footer">
         Kein offizielles Minecraft-Produkt. Nicht von Mojang oder Microsoft genehmigt oder mit ihnen verbunden.
@@ -141,6 +157,7 @@
         <h1 id="chapters-title" class="screen-title" tabindex="-1">Kapitel</h1>
         <p class="screen-hint">Nur Kapitel, die du schon erreicht hast, kannst du anwählen.</p>
         <ol id="chapter-list" class="chapter-list"></ol>
+        <div id="chapter-extension" class="chapter-extension" hidden></div>
         <div class="btn-col">
           <button type="button" class="btn" id="btn-chapters-back">Zurück</button>
           <button type="button" class="btn btn--small btn--danger" id="btn-reset">Fortschritt löschen</button>

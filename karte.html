@@ -25,8 +25,12 @@
         Der ganze Aufbau der Geschichte mit allen Lösungen und Fallen –
         zum Prüfen für Autorinnen, Autoren und Lehrpersonen.
       </p>
+      <nav class="karte-files" aria-label="Geschichte wählen">
+        <a class="btn btn--small" data-datei="story.json" href="karte.html">Normales Spiel</a>
+        <a class="btn btn--small" data-datei="story-voll.json" href="karte.html?datei=story-voll.json">Vollversion</a>
+      </nav>
       <div class="karte-actions">
-        <a class="btn btn--small" href="./">Zum Spiel</a>
+        <a class="btn btn--small" id="k-play" href="./">Zum Spiel</a>
         <button type="button" class="btn btn--small" id="k-file-btn">Andere Datei prüfen</button>
         <input type="file" id="k-file" accept=".json,application/json" hidden>
       </div>

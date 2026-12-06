@@ -5,6 +5,12 @@ Die ganze Geschichte steckt in **einer einzigen Datei**: `story.json` im Hauptor
 Szenen, Lektionen, Schlusstext und Quiz kommen alle von dort. Wer die Datei austauscht,
 hat ein neues Spiel, ohne eine einzige Zeile Code zu ändern.
 
+Die **Vollversion** ist eine zweite Datei im selben Format: `story-voll.json`, geladen von
+`vollversion.html`. Welche Datei eine Seite lädt, steht im `<body>`:
+`<body data-story="story-voll.json">` (ohne Angabe: `story.json`). Was die Vollversion
+zusätzlich nutzt (Sperre, eigene Erfolge, längere Zielzeit), steht weiter unten unter
+[Vollversion](#vollversion-erweiterung-und-freischalten) und [Erfolge](#erfolge--eigene-erfolge-optional).
+
 Weiter unten steht ein [fertiger Prompt](#prompt-für-einen-anderen-claude-chat), mit dem
 ein anderer Claude-Chat aus euren Kapitelzusammenfassungen eine passende `story.json` baut.
 
@@ -24,12 +30,16 @@ ein anderer Claude-Chat aus euren Kapitelzusammenfassungen eine passende `story.
         { "text": "", "gameOver": "Was im Buch wirklich passiert" }
       ] }
   ],
-  "quiz": [ { "frage": "", "antworten": ["", "", ""], "richtig": 0 } ]
+  "quiz": [ { "frage": "", "antworten": ["", "", ""], "richtig": 0 } ],
+  "erfolge": [ "optional, siehe unten" ]
 }
 ```
 
-Ein vollständiges Beispiel ist die `story.json` im Projekt: «Die Insel» nach dem Roman
-von Max Brooks, mit 8 Spielkapiteln, 17 Szenen und 8 Quizfragen.
+Vollständige Beispiele im Projekt, beide zu «Die Insel» nach dem Roman von Max Brooks:
+
+- `story.json`: 12 Spielkapitel, 25 Szenen, 10 Quizfragen (ca. 14 Minuten),
+- `story-voll.json`: 23 Kapitel mit je 5 Entscheidungen, 116 Szenen, 16 Quizfragen und
+  12 eigene Erfolge (ca. 40 Minuten).
 
 ---
 
@@ -41,8 +51,43 @@ von Max Brooks, mit 8 Spielkapiteln, 17 Szenen und 8 Quizfragen.
 | `autor`      | ja, darf leer sein  | Unter dem Titel, **genau so, wie es dasteht**. Zum Beispiel: `"nach dem Roman von Vorname Nachname"`. |
 | `untertitel` | ja, darf leer sein  | Gelber, wackelnder Spruch neben dem Titel. Kurz halten (bis ca. 30 Zeichen).                         |
 | `schluss`    | ja, darf leer sein  | Text auf dem Endbildschirm, bevor das Quiz startet.                                                  |
+| `zielzeit`   | nein                | Höchste Spielzeit in Minuten (ganze Zahl), gegen die `check-story.js` prüft. Ohne Angabe: 15.        |
+| `erweiterung`| nein                | Knopf zu einer weiteren Seite (z. B. Vollversion) in der Kapitelübersicht, siehe unten.               |
+| `freischalten`| nein               | Sperrt diese Seite, bis eine andere Story einmal durchgespielt ist, siehe unten.                       |
 
 Wenn ihr etwas nicht anzeigen wollt, das Feld nicht löschen, sondern leer lassen: `"untertitel": ""`.
+
+## Vollversion: `erweiterung` und `freischalten`
+
+Zwei optionale Felder in `meta` verbinden das normale Spiel mit der Vollversion.
+
+**`meta.erweiterung`** in `story.json` – der Knopf unter dem letzten Kapitel:
+
+```json
+"erweiterung": {
+  "titel": "Vollversion",
+  "text": "Alle 23 Buchkapitel mit je 5 Entscheidungen",
+  "seite": "vollversion.html"
+}
+```
+
+Der Knopf ist gesperrt (Schloss), bis man diese Geschichte einmal bis zum Ende gespielt hat.
+Beim ersten Durchspielen erscheint die Meldung «Freigeschaltet!», danach führt der Knopf auf
+`seite`.
+
+**`meta.freischalten`** in `story-voll.json` – die Sperre der Vollversion:
+
+```json
+"freischalten": {
+  "datei": "story.json",
+  "seite": "./",
+  "text": "Die Vollversion wird freigeschaltet, sobald du das normale Spiel einmal bis zum Ende gespielt hast."
+}
+```
+
+Solange `datei` auf diesem Gerät nicht durchgespielt ist, zeigt die Seite «Noch gesperrt»
+mit `text` und einem Knopf zu `seite`. Im Startmenü der Vollversion führt «Normales Spiel»
+ebenfalls zu `seite`. Alle Pfade relativ schreiben (nicht mit `/` oder `http` beginnen).
 
 ## `kapitel` – Liste der Kapitel
 
@@ -91,7 +136,10 @@ Stelle stehen.
 - Bilder in den Ordner `bilder/` legen und in `bild` relativ angeben: `"bilder/k2s1.png"`.
 - Dateinamen ohne Leerzeichen und Umlaute, auf Gross-/Kleinschreibung achten
   (GitHub Pages unterscheidet `Bild.PNG` und `bild.png`).
-- Querformat (z. B. 16:9) passt am besten. Pixel-Art bleibt scharf.
+- Querformat (z. B. 16:10 oder 16:9) passt am besten. Pixel-Art bleibt scharf.
+- SVG-Bilder dürfen mit CSS im `<style>` der Datei animiert sein (so sind die Bilder in
+  `bilder/` gemacht). Dazu immer `@media (prefers-reduced-motion: reduce)` mit
+  `animation: none` einbauen.
 - **Nur eigene Bilder verwenden** (selbst gezeichnet, eigene Pixel-Art, eigene Fotos) –
   keine Original-Minecraft-Texturen oder -Logos und keine Scans aus dem Buch.
 
@@ -109,6 +157,40 @@ Stelle stehen.
 
 Hier ist «Auf einer Insel» richtig, weil es die zweite Antwort ist (Position 1).
 
+## `erfolge` – eigene Erfolge (optional)
+
+Ohne `erfolge` gibt es die 8 allgemeinen Erfolge (siehe `README.md`). Mit einer Liste
+ersetzt sie diese ganz, so hat die Vollversion eigene Erfolge mit Bezug zum Buch.
+
+```json
+"erfolge": [
+  { "id": "beste-freundin", "icon": "kuh", "name": "Beste Freundin",
+    "text": "Muh ist deine Freundin geworden (Kapitel 10 erreicht).", "typ": "kapitel", "wert": 10 },
+  { "id": "unverwuestlich", "icon": "krone", "name": "Unverwüstlich",
+    "text": "Die ganze Vollversion ohne einen Tod geschafft.", "typ": "makellos" }
+]
+```
+
+| Feld   | Bedeutung                                                                                   |
+|--------|---------------------------------------------------------------------------------------------|
+| `id`   | Eindeutiger Name, nur Kleinbuchstaben, Ziffern und `-`. Wird im Spielstand gespeichert.      |
+| `icon` | Name eines Bildes `img/erfolg-<icon>.svg`, z. B. `kuh`, `apfel`, `diamant`, `fackel`, `wuerfel`, `kompass`, `totenkopf`, `herz`, `buch`, `lupe`, `pfeil`, `flagge`, `krone`, `stern`. |
+| `name` | Kurzer Titel (erscheint in der Meldung und auf dem Erfolge-Bildschirm).                      |
+| `text` | Was man dafür getan hat.                                                                    |
+| `typ`  | Wann der Erfolg kommt, siehe Tabelle.                                                       |
+| `wert` | Nur bei `tode`, `kapitel` und `kapitel-sauber`: eine ganze Zahl ab 1.                        |
+
+| `typ`            | Erfolg kommt, wenn …                                               |
+|------------------|--------------------------------------------------------------------|
+| `tode`           | man insgesamt `wert`-mal gestorben ist                              |
+| `kapitel`        | man Kapitel Nummer `wert` erreicht (das Kapitel muss es geben)      |
+| `kapitel-sauber` | man `wert` Kapitel ohne Tod geschafft hat                           |
+| `lektionen`      | man die Lektionen aller Kapitel gelesen hat                         |
+| `fallen`         | man jede `gameOver`-Wahl einmal ausprobiert hat                     |
+| `ende`           | man das Ende erreicht                                               |
+| `makellos`       | man vom Start bis zum Ende ohne Tod und ohne Kapitelsprung spielt   |
+| `quiz`           | man alle Quizfragen richtig beantwortet                             |
+
 ---
 
 ## So läuft das Spiel ab
@@ -124,6 +206,7 @@ Die **XP-Leiste** zeigt, wie weit man auf dem Weg vom Start bis zum Ende ist. Si
 automatisch aus den `next`-Verbindungen berechnet.
 
 Der **Spielstand** wird im Browser gespeichert (localStorage) und gehört zu `meta.titel`.
+Normales Spiel und Vollversion brauchen darum verschiedene Titel.
 Ändert ihr den Titel, starten alle wieder von vorn. Zeigt ein alter Spielstand auf eine
 Szene, die es nicht mehr gibt, wird er automatisch verworfen.
 
@@ -131,29 +214,31 @@ Szene, die es nicht mehr gibt, wird er automatisch verworfen.
 
 ## Umfang und Spielzeit
 
-Ziel: **ein Durchgang dauert höchstens 15 Minuten.** Die Zeit hängt vor allem an der Zahl
+Ziel im normalen Spiel: **ein Durchgang dauert höchstens 15 Minuten.** (Für die
+Vollversion steht in `meta.zielzeit` 60 Minuten.) Die Zeit hängt vor allem an der Zahl
 der Szenen und an der Textlänge. Ein langes Buch passt darum nicht 1:1 hinein:
 **mehrere Buchkapitel werden zu einem Spielkapitel zusammengefasst** (z. B. 23 Buchkapitel
-→ 7–8 Spielkapitel mit je ca. 3 Buchkapiteln). Die Grenzen legt man am besten an
+→ 12 Spielkapitel mit je 1–3 Buchkapiteln). Die Grenzen legt man am besten an
 Wendepunkte der Handlung.
 
 | Feld                  | Richtwert                                           |
 |-----------------------|-----------------------------------------------------|
-| Spielkapitel          | 7–8                                                 |
-| Szenen pro Kapitel    | 2 (also 14–16 Szenen insgesamt)                     |
+| Spielkapitel          | 12 (Vollversion: 1 pro Buchkapitel)                 |
+| Szenen pro Kapitel    | 2 (also ca. 25 Szenen; Vollversion: 5)              |
 | Szenentext            | 3–4 kurze Sätze, höchstens ca. 60 Wörter             |
 | Wahl                  | 2–3 pro Szene, je höchstens ca. 80 Zeichen           |
 | `gameOver`-Erklärung  | 1–2 Sätze, höchstens ca. 30 Wörter                   |
 | `lektion`             | 1–2 Sätze, höchstens ca. 30 Wörter                   |
 | `schluss`             | 2–3 Sätze                                           |
-| Quizfragen            | 8                                                   |
+| Quizfragen            | 10 (Vollversion: 16)                                |
 
-Damit kommt man auf etwa **13–14 Minuten**. Zum Vergleich: 23 Kapitel mit je 1 Szene
-wären schon ca. 24 Minuten, mit je 2 Szenen ca. 40 Minuten.
+Damit kommt man auf etwa **14 Minuten**. Die Vollversion mit 23 × 5 Entscheidungen
+dauert ca. 40 Minuten.
 
 `check-story.js` und die Story-Karte **schätzen die Spielzeit** (Lösungsweg lesen mit ca.
-160 Wörtern pro Minute, ein paar Tode, Lektionen, Schluss und Quiz) und warnen, wenn sie
-über 15 Minuten liegt.
+200 Wörtern pro Minute, 3 Sekunden pro Klick, bei jeder vierten Entscheidung ein Tod,
+dazu Lektionen, Schluss und Quiz) und warnen, wenn sie über `meta.zielzeit` (sonst
+15 Minuten) liegt.
 
 ---
 
@@ -171,7 +256,8 @@ wären schon ca. 24 Minuten, mit je 2 Szenen ca. 40 Minuten.
 ## Prüfen
 
 ```bash
-node check-story.js
+node check-story.js                  # story.json
+node check-story.js story-voll.json  # Vollversion
 ```
 
 Das Skript meldet:
@@ -181,11 +267,12 @@ Das Skript meldet:
   Szene, in der jede Wahl zum Tod führt, oder ein `richtig`, das ausserhalb der Antworten liegt.
 - **Warnungen** (gelb): Das Spiel läuft, aber etwas ist wahrscheinlich nicht gewollt, z. B.
   Szenen, die man nie erreicht, Tippfehler in Feldnamen (`gameover` statt `gameOver`),
-  fehlende Bilder, mehrere «richtige» Wahlen in einer Szene oder eine geschätzte Spielzeit
-  über 15 Minuten.
+  fehlende Bilder oder Erfolgs-Icons, mehrere «richtige» Wahlen in einer Szene oder eine
+  geschätzte Spielzeit über der Zielzeit.
 
 Am Schluss zeigt es eine Übersicht: Kapitel, Szenen pro Kapitel, Enden, Anzahl
-Game-Over-Wahlen, kürzester Weg bis zum Ende, Anzahl Quizfragen und geschätzte Spielzeit.
+Game-Over-Wahlen, kürzester Weg bis zum Ende, Anzahl Quizfragen, eigene Erfolge, Sperre und
+geschätzte Spielzeit.
 
 Ohne Terminal geht es mit der **Story-Karte** (`karte.html`): Sie zeigt dieselben Fehler und
 Warnungen, dazu die ganze Geschichte mit Lösungsweg. Über «Andere Datei prüfen» kann man
@@ -221,8 +308,8 @@ ANGABEN
 - Zielgruppe: [z. B. 8. Klasse, ca. 14 Jahre]
 - Man spielt aus der Sicht von: [NAME DER HAUPTFIGUR]
 - Anzahl Buchkapitel: [z. B. 23]
-- Anzahl Spielkapitel: [z. B. 7–8]
-- Anzahl Quizfragen: [z. B. 8]
+- Anzahl Spielkapitel: [z. B. 12]
+- Anzahl Quizfragen: [z. B. 10]
 - Ein Durchgang soll höchstens 15 Minuten dauern.
 
 KAPITELZUSAMMENFASSUNGEN

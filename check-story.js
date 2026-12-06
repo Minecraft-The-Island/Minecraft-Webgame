@@ -71,14 +71,30 @@ var result = V.validate(story);
 var errors = result.errors.slice();
 var warnings = result.warnings.slice();
 
-// Zusätzlich (nur hier möglich): Gibt es die Bilddateien wirklich?
+// Zusätzlich (nur hier möglich): Gibt es die Dateien wirklich?
+var baseDir = path.dirname(file);
+function exists(rel) {
+  return fs.existsSync(path.join(baseDir, rel.replace(/^\/+/, '').split(/[?#]/)[0]));
+}
+V.achievementIcons(story).forEach(function (icon) {
+  if (!exists('img/erfolg-' + icon + '.svg')) {
+    warnings.push('Erfolgs-Icon "img/erfolg-' + icon + '.svg" wurde nicht gefunden.');
+  }
+});
+if (story && story.meta && typeof story.meta === 'object') {
+  [['erweiterung', 'seite'], ['freischalten', 'seite'], ['freischalten', 'datei']].forEach(function (p) {
+    var o = story.meta[p[0]];
+    var rel = o && typeof o[p[1]] === 'string' ? o[p[1]] : '';
+    if (!rel || /^[a-z]+:\/\//i.test(rel)) return;
+    if (rel === './' || /\/$/.test(rel)) rel += 'index.html';
+    if (!exists(rel)) warnings.push('meta.' + p[0] + '.' + p[1] + ': "' + o[p[1]] + '" wurde nicht gefunden.');
+  });
+}
 if (story && Array.isArray(story.szenen)) {
-  var baseDir = path.dirname(file);
   story.szenen.forEach(function (s) {
     if (!s || typeof s.bild !== 'string' || s.bild.trim() === '') return;
     if (/^[a-z]+:\/\//i.test(s.bild)) return;
-    var imgPath = path.join(baseDir, s.bild.replace(/^\/+/, ''));
-    if (!fs.existsSync(imgPath)) {
+    if (!exists(s.bild)) {
       warnings.push('Szene "' + s.id + '": Bild "' + s.bild + '" wurde nicht gefunden (Gross-/Kleinschreibung beachten).');
     }
   });
@@ -88,7 +104,7 @@ if (errors.length) {
   console.log(red(bold('✗ ' + errors.length + ' Fehler')));
   errors.forEach(function (m) {
     console.log(red('  • ') + m);
-    annotate('error', 'story.json', m);
+    annotate('error', shown, m);
   });
   console.log('');
 }
@@ -96,7 +112,7 @@ if (warnings.length) {
   console.log(yellow(bold('! ' + warnings.length + (warnings.length === 1 ? ' Warnung' : ' Warnungen'))));
   warnings.forEach(function (m) {
     console.log(yellow('  • ') + m);
-    annotate('warning', 'story.json', m);
+    annotate('warning', shown, m);
   });
   console.log('');
 }
@@ -126,6 +142,8 @@ if (!errors.length) {
   console.log('  Game-Over-Wahlen: ' + gameOvers);
   console.log('  Kürzester Weg:    ' + shortest + (shortest === 1 ? ' Entscheidung' : ' Entscheidungen') + ' bis zum Ende');
   console.log('  Quizfragen:       ' + quizCount);
+  if (Array.isArray(story.erfolge)) console.log('  Eigene Erfolge:   ' + story.erfolge.length);
+  if (story.meta.freischalten) console.log('  Gesperrt bis:     ' + story.meta.freischalten.datei + ' durchgespielt ist');
   var time = V.estimatePlaytime(story, g);
   if (time) {
     var line = 'ca. ' + time.minutes + ' min (Ziel: höchstens ' + time.target + ' min, ' + time.words + ' Wörter)';

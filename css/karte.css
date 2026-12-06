@@ -14,12 +14,58 @@ a.btn {
   text-decoration: none;
 }
 
-.karte-actions {
+.karte-actions,
+.karte-files {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   justify-content: center;
   margin: 4px 0 8px;
+}
+
+/* Umschalter Normales Spiel / Vollversion: die gewählte Datei wie ein gedrückter Knopf */
+.karte-files .btn[aria-current="page"] {
+  background: #3d8f37;
+  box-shadow: inset 0 2px 0 #63b85c, inset 2px 0 0 #4fa348,
+              inset -2px 0 0 #2e6e2a, inset 0 -4px 0 #24581f;
+}
+
+.k-achievements {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.k-achievement {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.k-achievement__icon {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  image-rendering: pixelated;
+}
+
+.k-achievement__name {
+  margin: 0 0 4px;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--c-yellow);
+}
+
+.k-achievement__text {
+  margin: 0 0 6px;
+}
+
+.k-achievement .k-tag {
+  display: inline-block;
 }
 
 .karte-source,

@@ -27,8 +27,11 @@ jobs:
       - name: Code holen
         uses: actions/checkout@v5
 
-      - name: story.json prüfen
+      - name: story.json prüfen (normales Spiel)
         run: node check-story.js
+
+      - name: story-voll.json prüfen (Vollversion)
+        run: node check-story.js story-voll.json
 
       # Nur auf main: geprüfte Dateien für die Veröffentlichung einpacken.
       - name: Dateien hochladen

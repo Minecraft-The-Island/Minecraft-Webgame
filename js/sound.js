@@ -10,11 +10,14 @@
   'use strict';
 
   var SETTINGS_KEY = 'wdw-einstellungen';
-  var VOLUME = 0.16;
+  var VOLUME = 0.3;
+  // 0,1 s Stille als WAV – schaltet das iPhone in den Wiedergabe-Modus (siehe unlock)
+  var SILENCE = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
 
   var ctx = null;
   var master = null;
   var noiseBuffer = null;
+  var unlocked = false;
   var enabled = readSetting();
 
   function readSetting() {
@@ -55,11 +58,51 @@
         return null;
       }
     }
-    if (ctx.state === 'suspended' && ctx.resume) {
-      try { ctx.resume(); } catch (e) { /* egal */ }
+    if (ctx.state !== 'running' && ctx.resume) {
+      try {
+        var p = ctx.resume();
+        if (p && p.catch) p.catch(function () { /* egal */ });
+      } catch (e) { /* egal */ }
     }
     return ctx;
   }
+
+  // Beim ersten Tippen/Klicken den Ton «freischalten».
+  // iPhone: Web Audio ist sonst stumm, solange der Lautlos-Schalter an ist.
+  //  - navigator.audioSession (Safari 17+) auf «playback» stellen
+  //  - ältere iPhones: kurz eine stille <audio>-Datei abspielen, das wirkt gleich
+  //  - einen leeren Puffer abspielen, damit der AudioContext sicher läuft
+  function unlock() {
+    if (unlocked || !enabled) return;
+    unlocked = true;
+    try {
+      if (root.navigator.audioSession) root.navigator.audioSession.type = 'playback';
+    } catch (e) { /* egal */ }
+    try {
+      var a = new root.Audio(SILENCE);
+      a.setAttribute('playsinline', '');
+      var p = a.play();
+      if (p && p.catch) p.catch(function () { /* egal */ });
+    } catch (e) { /* egal */ }
+    var c = ensureContext();
+    if (c) {
+      try {
+        var src = c.createBufferSource();
+        src.buffer = c.createBuffer(1, 1, 22050);
+        src.connect(c.destination);
+        src.start(0);
+      } catch (e) { /* egal */ }
+    }
+  }
+
+  ['touchend', 'pointerup', 'click', 'keydown'].forEach(function (type) {
+    root.document.addEventListener(type, unlock, { capture: true, passive: true });
+  });
+
+  // Nach dem Zurückkehren in den Tab (iPhone hält den Ton dann oft an)
+  root.document.addEventListener('visibilitychange', function () {
+    if (!root.document.hidden && ctx && ctx.state !== 'running' && enabled) ensureContext();
+  });
 
   // Ein Ton mit kurzer Hüllkurve, optional mit Tonhöhen-Rutsch
   function tone(t, freq, dur, opts) {
@@ -167,6 +210,11 @@
     setEnabled: function (value) {
       enabled = !!value;
       writeSetting();
+      if (enabled) unlock();
+    },
+    // für Tests: läuft der Ton?
+    state: function () {
+      return ctx ? ctx.state : 'none';
     }
   };
 })(window);

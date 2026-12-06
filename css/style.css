@@ -55,7 +55,6 @@
   --c-panel: rgba(8, 8, 10, 0.72);
 
   --tile: url(../img/hintergrund.svg);
-  --stone: url(../img/stein.svg);
   --soil: url(../img/erde.svg);
 
   --max: 46rem;
@@ -275,6 +274,53 @@ p {
   to { background-position-x: calc(-160 * var(--lp)); }
 }
 
+/* ---------- Vollversion: dieselbe Insel bei Nacht, mit eckigem Mond ---------- */
+.theme-voll .screen--menu {
+  background: linear-gradient(to top,
+    #2a3466 calc(30 * var(--lp)),
+    #1c2350 calc(45 * var(--lp)),
+    #121638 calc(80 * var(--lp)),
+    #090b22 80%,
+    #04050f 100%);
+}
+
+.theme-voll .sky__stars {
+  opacity: 1;
+  -webkit-mask-image: linear-gradient(#000 0%, #000 35%, transparent 80%);
+  mask-image: linear-gradient(#000 0%, #000 35%, transparent 80%);
+  animation: twinkle 4s steps(2) infinite alternate;
+}
+
+.theme-voll .sky__moon {
+  bottom: auto;
+  top: 12%;
+  right: 12%;
+}
+
+.theme-voll .sky__glow {
+  right: calc(12% - 2 * var(--lp));
+  opacity: 0.55;
+}
+
+.theme-voll .sky__clouds {
+  opacity: 0.12;
+}
+
+/* Meer, Wellen und Insel im Mondlicht: dunkler und kühler */
+.theme-voll .sky__sea,
+.theme-voll .sky__waves {
+  filter: brightness(0.55) saturate(0.8);
+}
+
+.theme-voll .sky__island {
+  filter: brightness(0.5) saturate(0.7) hue-rotate(-10deg);
+}
+
+@keyframes twinkle {
+  from { opacity: 1; }
+  to { opacity: 0.7; }
+}
+
 /* ---------- Überschriften ---------- */
 .screen-title {
   margin: 0 0 18px;
@@ -330,17 +376,17 @@ p {
   font-size: clamp(11px, 2.7vw, 14px);
   font-weight: normal;
   line-height: 1.5;
-  color: #ececec;
+  color: #e6e6e6;
   text-align: center;
-  text-shadow: 2px 2px 0 #383838;
-  background-color: #808080;
-  background-image: var(--stone);
-  background-size: 48px 48px;
+  text-shadow: 2px 2px 0 #3e3e3e;
+  background: #727272;
   border: 2px solid #000;
   border-radius: 0;
   box-shadow:
-    inset 2px 2px 0 rgba(255, 255, 255, 0.42),
-    inset -2px -3px 0 rgba(0, 0, 0, 0.42);
+    inset 0 2px 0 #a6a6a6,
+    inset 2px 0 0 #8c8c8c,
+    inset -2px 0 0 #5a5a5a,
+    inset 0 -4px 0 #4b4b4b;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-user-select: none;
@@ -350,8 +396,13 @@ p {
 @media (hover: hover) {
   .btn:hover:not(:disabled) {
     color: #ffffa0;
-    background-image: linear-gradient(rgba(118, 134, 255, 0.4), rgba(118, 134, 255, 0.4)), var(--stone);
+    background: #7b85c4;
     border-color: #fff;
+    box-shadow:
+      inset 0 2px 0 #b3bbf2,
+      inset 2px 0 0 #98a1dd,
+      inset -2px 0 0 #5f689f,
+      inset 0 -4px 0 #4d5590;
   }
 }
 
@@ -363,18 +414,19 @@ p {
 }
 
 .btn:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: translateY(2px);
   box-shadow:
-    inset -2px -2px 0 rgba(255, 255, 255, 0.25),
-    inset 2px 3px 0 rgba(0, 0, 0, 0.5);
+    inset 0 2px 0 #4b4b4b,
+    inset 0 -2px 0 #8c8c8c;
 }
 
 .btn:disabled {
-  color: #8d8d8d;
+  color: #8a8a8a;
   text-shadow: none;
-  background-color: #3a3a3a;
-  background-image: none;
-  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.07);
+  background: #333;
+  box-shadow:
+    inset 0 2px 0 #444,
+    inset 0 -4px 0 #262626;
   cursor: not-allowed;
 }
 
@@ -386,12 +438,20 @@ p {
 }
 
 .btn--danger {
-  background-image: linear-gradient(rgba(170, 30, 30, 0.45), rgba(170, 30, 30, 0.45)), var(--stone);
+  background: #8e3b37;
+  box-shadow:
+    inset 0 2px 0 #c46e68,
+    inset 2px 0 0 #a9524c,
+    inset -2px 0 0 #6b2724,
+    inset 0 -4px 0 #5a201d;
 }
 
 @media (hover: hover) {
   .btn--danger:hover:not(:disabled) {
-    background-image: linear-gradient(rgba(220, 50, 50, 0.55), rgba(220, 50, 50, 0.55)), var(--stone);
+    background: #a8443f;
+    box-shadow:
+      inset 0 2px 0 #de8a83,
+      inset 0 -4px 0 #6b2724;
   }
 }
 
@@ -417,8 +477,9 @@ p {
   line-height: 1;
   color: var(--c-yellow);
   text-shadow: none;
-  background: rgba(0, 0, 0, 0.5);
-  border: 2px solid rgba(0, 0, 0, 0.65);
+  background: #3a3a3a;
+  border: 2px solid #1e1e1e;
+  box-shadow: inset 0 -2px 0 #262626;
 }
 
 .btn__label {
@@ -608,9 +669,52 @@ code {
   text-shadow: 2px 2px 0 #000;
 }
 
+.menu__small {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+a.btn {
+  text-decoration: none;
+}
+
 .btn--sound {
   gap: 8px;
-  margin-top: 4px;
+}
+
+/* Gesperrte Seite */
+.locked__icon {
+  width: 60px;
+  height: 72px;
+  margin: 0 auto 14px;
+}
+
+/* Eintrag «Vollversion» unter den Kapiteln */
+.chapter-extension {
+  margin-top: 16px;
+}
+
+.chapter-btn--extension {
+  min-height: 64px;
+}
+
+.chapter-btn--extension:not(:disabled) {
+  background: #5a7a3a;
+  box-shadow:
+    inset 0 2px 0 #8fbf62,
+    inset 2px 0 0 #76a24e,
+    inset -2px 0 0 #3f5a26,
+    inset 0 -4px 0 #34501e;
+}
+
+.chapter-btn__icon {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 26px;
+  margin: 0 6px;
 }
 
 .btn--sound img {
@@ -718,6 +822,42 @@ code {
   display: grid;
   gap: 10px;
   margin-top: 18px;
+}
+
+/* Breite Querformate (iPad quer, Laptop): Bild links, Text und Wahlen rechts,
+   damit alle Wahlen ohne Scrollen sichtbar sind */
+@media (min-width: 900px) and (orientation: landscape) {
+  #screen-scene .wrap.has-image {
+    max-width: 68rem;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 28px;
+    align-items: start;
+  }
+
+  #screen-scene .has-image > .hud,
+  #screen-scene .has-image > .xp {
+    grid-column: 1 / -1;
+  }
+
+  #screen-scene .has-image > .scene-image {
+    grid-column: 1;
+    grid-row: 3 / span 2;
+    max-width: none !important;
+    margin: 0;
+    position: sticky;
+    top: 16px;
+  }
+
+  #screen-scene .has-image > .scene-text,
+  #screen-scene .has-image > .choices {
+    grid-column: 2;
+  }
+
+  #screen-scene .has-image > .choices {
+    margin-top: 14px;
+  }
 }
 
 /* ---------- Tod ---------- */
@@ -952,6 +1092,20 @@ code {
   z-index: 50;
   width: min(22rem, calc(100vw - 20px));
   pointer-events: none;
+  --toast-from: -150%;
+}
+
+/* Ohne freien Rand neben dem Inhalt (iPad, Handy) würde der Toast oben rechts
+   Titel, Knöpfe oder die Quizfrage verdecken: dort unten in der Mitte zeigen. */
+@media (max-width: 1239px) {
+  .toast-region {
+    top: auto;
+    right: auto;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    --toast-from: 150%;
+  }
 }
 
 .toast {
@@ -991,13 +1145,13 @@ code {
 }
 
 @keyframes toast-in {
-  from { transform: translateY(-150%); }
+  from { transform: translateY(var(--toast-from)); }
   to { transform: translateY(0); }
 }
 
 @keyframes toast-out {
   from { transform: translateY(0); opacity: 1; }
-  to { transform: translateY(-150%); opacity: 0; }
+  to { transform: translateY(var(--toast-from)); opacity: 0; }
 }
 
 /* ---------- Ende & Quiz ---------- */
@@ -1023,18 +1177,22 @@ code {
 .btn.is-correct:disabled {
   color: #fff;
   text-shadow: 2px 2px 0 #0d3d0d;
-  background-color: #3c8c3c;
-  background-image: linear-gradient(rgba(40, 170, 40, 0.6), rgba(40, 170, 40, 0.6)), var(--stone);
+  background: #3d8f37;
   border-color: #b6ffb6;
+  box-shadow:
+    inset 0 2px 0 #74c46a,
+    inset 0 -4px 0 #276222;
 }
 
 .btn.is-wrong,
 .btn.is-wrong:disabled {
   color: #fff;
   text-shadow: 2px 2px 0 #3d0d0d;
-  background-color: #8c3c3c;
-  background-image: linear-gradient(rgba(190, 40, 40, 0.6), rgba(190, 40, 40, 0.6)), var(--stone);
+  background: #9a3a35;
   border-color: #ffb6b6;
+  box-shadow:
+    inset 0 2px 0 #cf6e66,
+    inset 0 -4px 0 #642320;
 }
 
 .quiz-feedback {

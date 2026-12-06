@@ -6,30 +6,36 @@
 (function () {
   'use strict';
 
-  var STORY_URL = 'story.json';
+  // Welche Geschichte diese Seite spielt, steht im <body data-story="…">
+  var STORY_URL = document.body.getAttribute('data-story') || 'story.json';
   var STORAGE_PREFIX = 'wdw-spielstand:';
-  var SCREENS = ['loading', 'error', 'menu', 'scene', 'death', 'lesson', 'chapters', 'achievements', 'end', 'quiz', 'result'];
+  var DONE_PREFIX = 'wdw-durchgespielt:'; // + Dateiname, z. B. wdw-durchgespielt:story.json
+  var SCREENS = ['loading', 'error', 'locked', 'menu', 'scene', 'death', 'lesson', 'chapters', 'achievements', 'end', 'quiz', 'result'];
 
-  // Erfolge: allgemein formuliert, damit sie zu jeder Geschichte passen
-  var ACHIEVEMENTS = [
-    { id: 'erster-tod', icon: 'totenkopf', name: 'Respawn!',
+  // Standard-Erfolge, allgemein formuliert. Eine Geschichte kann mit
+  // "erfolge" in ihrer JSON-Datei eigene festlegen (siehe STORY_FORMAT.md).
+  //   typ: tode (wert = Anzahl), kapitel (wert = Kapitelnummer erreicht),
+  //        kapitel-sauber (wert = Anzahl Kapitel ohne Tod), lektionen,
+  //        fallen, ende, makellos, quiz
+  var DEFAULT_ACHIEVEMENTS = [
+    { id: 'erster-tod', icon: 'totenkopf', name: 'Respawn!', typ: 'tode', wert: 1,
       text: 'Zum ersten Mal gestorben.' },
-    { id: 'ohne-kratzer', icon: 'herz', name: 'Ohne Kratzer',
+    { id: 'ohne-kratzer', icon: 'herz', name: 'Ohne Kratzer', typ: 'kapitel-sauber', wert: 1,
       text: 'Ein ganzes Kapitel ohne einen einzigen Tod geschafft.' },
-    { id: 'buecherwurm', icon: 'buch', name: 'Bücherwurm',
+    { id: 'buecherwurm', icon: 'buch', name: 'Bücherwurm', typ: 'lektionen',
       text: 'Die Lektionen aller Kapitel gelesen.' },
-    { id: 'forscher', icon: 'lupe', name: 'Forscher',
+    { id: 'forscher', icon: 'lupe', name: 'Forscher', typ: 'fallen',
       text: 'Jede falsche Wahl einmal ausprobiert und gelesen, was im Buch wirklich passiert.' },
-    { id: 'stehaufmaennchen', icon: 'pfeil', name: 'Stehaufmännchen',
+    { id: 'stehaufmaennchen', icon: 'pfeil', name: 'Stehaufmännchen', typ: 'tode', wert: 10,
       text: '10-mal gestorben und trotzdem weitergemacht.' },
-    { id: 'am-ziel', icon: 'flagge', name: 'Am Ziel',
+    { id: 'am-ziel', icon: 'flagge', name: 'Am Ziel', typ: 'ende',
       text: 'Die Geschichte bis zum Ende gespielt.' },
-    { id: 'makellos', icon: 'krone', name: 'Makellos',
+    { id: 'makellos', icon: 'krone', name: 'Makellos', typ: 'makellos',
       text: 'Die ganze Geschichte vom Start bis zum Ende ohne einen Tod geschafft.' },
-    { id: 'quiz-ass', icon: 'stern', name: 'Quiz-Ass',
+    { id: 'quiz-ass', icon: 'stern', name: 'Quiz-Ass', typ: 'quiz',
       text: 'Alle Quizfragen richtig beantwortet.' }
   ];
-  var STEHAUF_DEATHS = 10;
+  var ACHIEVEMENTS = DEFAULT_ACHIEVEMENTS;
 
   var V = window.StoryValidator;
 
@@ -100,6 +106,10 @@
       runFromStart: false, // Durchgang ohne Kapitelsprung?
       seenDeaths: [],
       lessonsSeen: [],
+      cleanChapters: [],   // Kapitel, die einmal ohne Tod abgeschlossen wurden
+      finished: false,     // Ende mindestens einmal erreicht
+      flawless: false,     // einmal ohne Tod vom Start bis zum Ende
+      quizPerfect: false,  // Quiz einmal fehlerlos
       achievements: [],
       quizBest: null
     };
@@ -131,8 +141,18 @@
       if (Array.isArray(d.lessonsSeen)) {
         s.lessonsSeen = d.lessonsSeen.filter(function (nr) { return !!chapterByNr[nr]; });
       }
+      if (Array.isArray(d.cleanChapters)) {
+        s.cleanChapters = d.cleanChapters.filter(function (nr) { return !!chapterByNr[nr]; });
+      }
       if (Array.isArray(d.achievements)) {
         s.achievements = d.achievements.filter(function (id) { return !!achievementById(id); });
+      }
+      // Ältere Spielstände kannten nur die Erfolge – daraus die Zustände ableiten
+      s.finished = d.finished === true || s.achievements.indexOf('am-ziel') !== -1;
+      s.flawless = d.flawless === true || s.achievements.indexOf('makellos') !== -1;
+      s.quizPerfect = d.quizPerfect === true || s.achievements.indexOf('quiz-ass') !== -1;
+      if (s.achievements.indexOf('ohne-kratzer') !== -1 && s.cleanChapters.length === 0 && chapters.length) {
+        s.cleanChapters = [chapters[0].nr];
       }
       if (d.quizBest && typeof d.quizBest.score === 'number' && d.quizBest.total === quiz.length) {
         s.quizBest = { score: d.quizBest.score, total: d.quizBest.total };
@@ -149,6 +169,15 @@
 
   function hasSave() {
     return !!(state && state.current);
+  }
+
+  // Merken, dass diese Geschichte einmal durchgespielt wurde (schaltet z. B. die Vollversion frei)
+  function markDone() {
+    storage.set(DONE_PREFIX + STORY_URL, '1');
+  }
+
+  function isDone(file) {
+    return storage.get(DONE_PREFIX + file) === '1';
   }
 
   /* ------------------------------------------------------------ Helfer */
@@ -245,20 +274,49 @@
     return chapters.filter(hasLesson);
   }
 
+  function wert(a) {
+    return typeof a.wert === 'number' && a.wert >= 1 ? Math.floor(a.wert) : 1;
+  }
+
   // Nur Erfolge anbieten, die mit dieser Geschichte überhaupt möglich sind
   function isAvailable(a) {
-    switch (a.id) {
-      case 'erster-tod':
-      case 'stehaufmaennchen':
-      case 'forscher':
+    switch (a.typ) {
+      case 'tode':
+      case 'fallen':
         return deathKeys.length > 0;
-      case 'buecherwurm':
+      case 'lektionen':
         return lessonChapters().length > 0;
-      case 'quiz-ass':
+      case 'quiz':
         return quiz.length > 0;
+      case 'kapitel':
+        return !!chapterByNr[wert(a)];
+      case 'kapitel-sauber':
+        return wert(a) <= chapters.length;
       default:
         return true;
     }
+  }
+
+  // Ist die Bedingung eines Erfolgs erfüllt?
+  function isEarned(a) {
+    switch (a.typ) {
+      case 'tode': return state.totalDeaths >= wert(a);
+      case 'kapitel': return isReached(wert(a));
+      case 'kapitel-sauber': return state.cleanChapters.length >= wert(a);
+      case 'lektionen':
+        return lessonChapters().every(function (c) { return state.lessonsSeen.indexOf(c.nr) !== -1; });
+      case 'fallen': return state.seenDeaths.length >= deathKeys.length;
+      case 'ende': return state.finished;
+      case 'makellos': return state.flawless;
+      case 'quiz': return state.quizPerfect;
+      default: return false;
+    }
+  }
+
+  function checkAchievements() {
+    ACHIEVEMENTS.forEach(function (a) {
+      if (!hasAchievement(a.id) && isAvailable(a) && isEarned(a)) unlock(a.id);
+    });
   }
 
   function hasAchievement(id) {
@@ -270,7 +328,12 @@
     if (!a || !isAvailable(a) || hasAchievement(id)) return;
     state.achievements.push(id);
     saveState();
-    toastQueue.push(a);
+    toastQueue.push({ icon: 'img/erfolg-' + (a.icon || 'stern') + '.svg', title: 'Erfolg erzielt!', name: a.name });
+    if (!toastBusy) nextToast();
+  }
+
+  function notify(title, name, iconSrc) {
+    toastQueue.push({ icon: iconSrc, title: title, name: name });
     if (!toastBusy) nextToast();
   }
 
@@ -286,12 +349,12 @@
     el.className = 'toast';
     var icon = document.createElement('img');
     icon.className = 'toast__icon';
-    icon.src = 'img/erfolg-' + a.icon + '.svg';
+    icon.src = a.icon;
     icon.alt = '';
     var body = document.createElement('div');
     var title = document.createElement('p');
     title.className = 'toast__title';
-    title.textContent = 'Erfolg erzielt!';
+    title.textContent = a.title;
     var name = document.createElement('p');
     name.className = 'toast__name';
     name.textContent = a.name;
@@ -311,11 +374,15 @@
     }, 3200);
   }
 
-  function progressText(id) {
-    if (id === 'forscher') return state.seenDeaths.length + ' / ' + deathKeys.length;
-    if (id === 'buecherwurm') return state.lessonsSeen.length + ' / ' + lessonChapters().length;
-    if (id === 'stehaufmaennchen') return Math.min(state.totalDeaths, STEHAUF_DEATHS) + ' / ' + STEHAUF_DEATHS;
-    return '';
+  function progressText(a) {
+    switch (a.typ) {
+      case 'fallen': return state.seenDeaths.length + ' / ' + deathKeys.length;
+      case 'lektionen': return state.lessonsSeen.length + ' / ' + lessonChapters().length;
+      case 'tode': return wert(a) > 1 ? Math.min(state.totalDeaths, wert(a)) + ' / ' + wert(a) : '';
+      case 'kapitel-sauber':
+        return wert(a) > 1 ? Math.min(state.cleanChapters.length, wert(a)) + ' / ' + wert(a) : '';
+      default: return '';
+    }
   }
 
   function renderAchievements() {
@@ -330,7 +397,7 @@
       item.className = 'panel achievement' + (unlocked ? '' : ' is-locked');
       var icon = document.createElement('img');
       icon.className = 'achievement__icon';
-      icon.src = 'img/erfolg-' + a.icon + '.svg';
+      icon.src = 'img/erfolg-' + (a.icon || 'stern') + '.svg';
       icon.alt = '';
       var body = document.createElement('div');
       var name = document.createElement('p');
@@ -341,7 +408,7 @@
       text.textContent = a.text;
       body.appendChild(name);
       body.appendChild(text);
-      var prog = progressText(a.id);
+      var prog = progressText(a);
       if (prog && !unlocked) {
         var pr = document.createElement('span');
         pr.className = 'achievement__progress';
@@ -357,8 +424,11 @@
     show('achievements');
   }
 
-  function checkChapterClean() {
-    if (state.chapterDeaths === 0) unlock('ohne-kratzer');
+  // Ein Kapitel wurde regulär abgeschlossen
+  function checkChapterClean(nr) {
+    if (state.chapterDeaths === 0 && state.cleanChapters.indexOf(nr) === -1) {
+      state.cleanChapters.push(nr);
+    }
   }
 
   /* ------------------------------------------------------------ Ton */
@@ -386,6 +456,12 @@
     $('menu-author').textContent = meta.autor || '';
     $('menu-author').hidden = !filled(meta.autor);
     $('btn-continue').disabled = !hasSave();
+    var home = $('btn-home');
+    if (home) {
+      var f = meta.freischalten;
+      home.hidden = !(f && filled(f.seite));
+      if (f && filled(f.seite)) home.href = f.seite;
+    }
     renderSoundButton();
 
     var status = '';
@@ -438,20 +514,26 @@
     var chapterChanged = !prev || prev.kapitel !== scene.kapitel;
     var wantLesson = opts.lesson === true || (opts.lesson !== false && chapterChanged);
 
-    // Ein Kapitel wurde regulär abgeschlossen
-    if (prev && chapterChanged && !opts.jump) checkChapterClean();
+    if (prev && chapterChanged && !opts.jump) checkChapterClean(prev.kapitel);
     if (chapterChanged || opts.jump) state.chapterDeaths = 0;
     if (opts.jump) state.runFromStart = false;
 
     state.current = id;
     markReached(scene.kapitel);
-    saveState();
-
+    var firstFinish = false;
     if (isEnd(id)) {
-      checkChapterClean();
-      unlock('am-ziel');
-      if (state.runFromStart && state.deaths === 0) unlock('makellos');
+      checkChapterClean(scene.kapitel);
+      firstFinish = !state.finished;
+      state.finished = true;
+      if (state.runFromStart && state.deaths === 0) state.flawless = true;
+      markDone();
     }
+    saveState();
+    // Die Freischaltung ist die wichtigste Meldung: vor den Erfolgen zeigen
+    if (firstFinish && meta.erweiterung) {
+      notify('Freigeschaltet!', meta.erweiterung.titel, 'img/schloss-offen.svg');
+    }
+    checkAchievements();
 
     var ch = chapterByNr[scene.kapitel];
     if (wantLesson && hasLesson(ch)) {
@@ -473,8 +555,10 @@
 
     var figure = $('scene-figure');
     var img = $('scene-img');
+    var sceneWrap = figure.parentNode;
     if (filled(scene.bild)) {
       figure.hidden = false;
+      sceneWrap.classList.add('has-image');
       img.onload = function () {
         // Breite so begrenzen, dass das Bild nicht höher als ~34 % des Bildschirms wird
         if (img.naturalWidth && img.naturalHeight) {
@@ -483,13 +567,15 @@
       };
       img.onerror = function () {
         figure.hidden = true;
-        if (window.console) console.warn('[story.json] Bild nicht gefunden: ' + scene.bild);
+        sceneWrap.classList.remove('has-image');
+        if (window.console) console.warn('[' + STORY_URL + '] Bild nicht gefunden: ' + scene.bild);
       };
       img.alt = 'Bild zur Szene';
       if (img.getAttribute('src') !== scene.bild) figure.style.maxWidth = '';
       img.src = scene.bild;
     } else {
       figure.hidden = true;
+      sceneWrap.classList.remove('has-image');
       img.onload = null;
       img.onerror = null;
       img.removeAttribute('src');
@@ -535,10 +621,7 @@
     saveState();
     sfx('tod');
     showDeath(choice);
-
-    unlock('erster-tod');
-    if (state.totalDeaths >= STEHAUF_DEATHS) unlock('stehaufmaennchen');
-    if (state.seenDeaths.length >= deathKeys.length) unlock('forscher');
+    checkAchievements();
   }
 
   function respawn() {
@@ -572,8 +655,7 @@
       state.lessonsSeen.push(ch.nr);
       saveState();
     }
-    var missing = lessonChapters().filter(function (c) { return state.lessonsSeen.indexOf(c.nr) === -1; });
-    if (missing.length === 0) unlock('buecherwurm');
+    checkAchievements();
   }
 
   /* ------------------------------------------------------------ Kapitel */
@@ -635,9 +717,44 @@
       list.appendChild(li);
     });
 
+    renderExtension();
     $('btn-reset').disabled = !hasSave() && state.reached.length === 0 && !state.quizBest &&
       state.achievements.length === 0;
     show('chapters');
+  }
+
+  // Vollversion o. Ä. (meta.erweiterung) – erst nach dem ersten Durchspielen anwählbar
+  function renderExtension() {
+    var box = $('chapter-extension');
+    box.textContent = '';
+    var ext = meta.erweiterung;
+    box.hidden = !ext;
+    if (!ext) return;
+    var open = state.finished || isDone(STORY_URL);
+    var el = document.createElement(open ? 'a' : 'button');
+    el.className = 'btn chapter-btn chapter-btn--extension';
+    var star = document.createElement('img');
+    star.className = 'chapter-btn__icon';
+    star.src = open ? 'img/schloss-offen.svg' : 'img/schloss.svg';
+    star.alt = '';
+    el.appendChild(star);
+    var title = document.createElement('span');
+    title.className = 'chapter-btn__title';
+    title.textContent = ext.titel;
+    var sub = document.createElement('span');
+    sub.className = 'chapter-btn__sub';
+    sub.textContent = open
+      ? (filled(ext.text) ? ext.text : 'Jetzt spielen')
+      : 'Gesperrt – spiele die Geschichte einmal bis zum Ende.';
+    title.appendChild(sub);
+    el.appendChild(title);
+    if (open) {
+      el.href = ext.seite;
+    } else {
+      el.type = 'button';
+      el.disabled = true;
+    }
+    box.appendChild(el);
   }
 
   function resetProgress() {
@@ -754,7 +871,11 @@
       ? 'Neuer Bestwert!'
       : 'Dein Bestwert: ' + state.quizBest.score + ' / ' + state.quizBest.total;
     show('result');
-    if (total > 0 && score === total) unlock('quiz-ass');
+    if (total > 0 && score === total) {
+      state.quizPerfect = true;
+      saveState();
+    }
+    checkAchievements();
   }
 
   /* ------------------------------------------------------------ Dialog */
@@ -799,27 +920,27 @@
 
     switch (problem.kind) {
       case 'file':
-        summary = 'Die Seite wurde direkt als Datei geöffnet (file://). So darf der Browser story.json nicht laden.';
+        summary = 'Die Seite wurde direkt als Datei geöffnet (file://). So darf der Browser ' + STORY_URL + ' nicht laden.';
         help = serverHelp;
         break;
       case 'network':
-        summary = 'story.json konnte nicht geladen werden – vermutlich gibt es gerade keine Internetverbindung.';
+        summary = STORY_URL + ' konnte nicht geladen werden – vermutlich gibt es gerade keine Internetverbindung.';
         help = ['Prüfe die Internetverbindung und tippe auf «Erneut versuchen».'];
         break;
       case 'http':
         if (problem.status === 404) {
-          summary = 'Die Datei story.json wurde nicht gefunden (Fehler 404).';
+          summary = 'Die Datei ' + STORY_URL + ' wurde nicht gefunden (Fehler 404).';
           help = [
-            'Die Datei muss genau <code>story.json</code> heissen (alles klein) und im selben Ordner wie <code>index.html</code> liegen.',
-            'Auf GitHub: Ist story.json committet und auf <code>main</code> gepusht? Nach dem Pushen dauert es 1–2 Minuten, bis die Seite aktualisiert ist.'
+            'Die Datei muss genau <code>' + STORY_URL + '</code> heissen (alles klein) und im selben Ordner wie diese Seite liegen.',
+            'Auf GitHub: Ist ' + STORY_URL + ' committet und auf <code>main</code> gepusht? Nach dem Pushen dauert es 1–2 Minuten, bis die Seite aktualisiert ist.'
           ];
         } else {
-          summary = 'Der Server hat beim Laden von story.json mit Fehler ' + problem.status + ' geantwortet.';
+          summary = 'Der Server hat beim Laden von ' + STORY_URL + ' mit Fehler ' + problem.status + ' geantwortet.';
           help = ['Warte kurz und tippe auf «Erneut versuchen».'];
         }
         break;
       case 'json':
-        summary = 'story.json ist kein gültiges JSON – irgendwo stimmt ein Zeichen nicht.';
+        summary = STORY_URL + ' ist kein gültiges JSON – irgendwo stimmt ein Zeichen nicht.';
         var e = problem.error;
         var p = document.createElement('p');
         p.textContent = e.line
@@ -839,7 +960,7 @@
         ];
         break;
       case 'invalid':
-        summary = 'story.json ist gültiges JSON, passt aber nicht zum erwarteten Aufbau (' +
+        summary = STORY_URL + ' ist gültiges JSON, passt aber nicht zum erwarteten Aufbau (' +
           problem.errors.length + ' Fehler).';
         var ul = document.createElement('ul');
         problem.errors.slice(0, 20).forEach(function (msg) {
@@ -855,7 +976,7 @@
         details.appendChild(ul);
         details.hidden = false;
         help = [
-          'Die <a href="karte.html">Story-Karte</a> zeigt alle Fehler und den ganzen Aufbau der Geschichte.',
+          'Die <a href="karte.html?datei=' + encodeURIComponent(STORY_URL) + '">Story-Karte</a> zeigt alle Fehler und den ganzen Aufbau der Geschichte.',
           'Vergleiche die Datei mit der Anleitung in <code>STORY_FORMAT.md</code>.',
           'Alle Fehler und Warnungen auf einen Blick: <code>node check-story.js</code>'
         ];
@@ -900,7 +1021,7 @@
         if (!parsed.ok) throw { kind: 'json', error: parsed.error };
         var result = V.validate(parsed.data);
         if (window.console) {
-          result.warnings.forEach(function (w) { console.warn('[story.json] ' + w); });
+          result.warnings.forEach(function (w) { console.warn('[' + STORY_URL + '] ' + w); });
         }
         if (result.errors.length) throw { kind: 'invalid', errors: result.errors };
         return parsed.data;
@@ -922,10 +1043,29 @@
         if (typeof c.gameOver === 'string') deathKeys.push(id + '#' + i);
       });
     });
+    ACHIEVEMENTS = Array.isArray(story.erfolge) && story.erfolge.length ? story.erfolge : DEFAULT_ACHIEVEMENTS;
     storageKey = STORAGE_PREFIX + meta.titel;
     state = loadState();
+    if (state.finished) markDone();
     document.title = meta.titel;
+    if (meta.freischalten && !isDone(meta.freischalten.datei)) {
+      renderLocked();
+      return;
+    }
     renderMenu();
+  }
+
+  /* ------------------------------------------------------------ Gesperrt */
+
+  function renderLocked() {
+    var f = meta.freischalten;
+    $('locked-title').textContent = meta.titel;
+    $('locked-text').textContent = filled(f.text)
+      ? f.text
+      : 'Spiele zuerst die normale Geschichte einmal bis zum Ende.';
+    var back = $('btn-locked-back');
+    back.href = filled(f.seite) ? f.seite : './';
+    show('locked');
   }
 
   /* ------------------------------------------------------------ Bedienung */

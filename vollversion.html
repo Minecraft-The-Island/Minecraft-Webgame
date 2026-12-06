@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b1b1f">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Vollversion der interaktiven Wähle-deinen-Weg-Geschichte: jedes Buchkapitel mit fünf Entscheidungen (Schulprojekt).">
+  <title>Wird geladen …</title>
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" href="fonts/press-start-2p-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/vt323-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/story-validator.js" defer></script>
+  <script src="js/sound.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body class="theme-voll" data-story="story-voll.json">
+  <noscript>
+    <p class="noscript">Für dieses Spiel muss JavaScript eingeschaltet sein.</p>
+  </noscript>
+
+  <main id="app">
+
+    <!-- Laden -->
+    <section id="screen-loading" class="screen screen--soil is-active" aria-labelledby="loading-title">
+      <div class="wrap wrap--center">
+        <h1 id="loading-title" class="screen-title" tabindex="-1">Welt wird geladen …</h1>
+        <div class="loading-bar" aria-hidden="true"><span></span></div>
+      </div>
+    </section>
+
+    <!-- Fehler -->
+    <section id="screen-error" class="screen screen--soil" hidden aria-labelledby="error-title">
+      <div class="wrap">
+        <h1 id="error-title" class="screen-title" tabindex="-1">Die Geschichte konnte nicht geladen werden</h1>
+        <p id="error-summary" class="error-summary"></p>
+        <div id="error-details" class="panel error-details" hidden></div>
+        <h2 class="section-title">So behebst du das</h2>
+        <ul id="error-help" class="help-list"></ul>
+        <div class="btn-col">
+          <button type="button" class="btn" id="btn-retry">Erneut versuchen</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gesperrt (z. B. Vollversion vor dem ersten Durchspielen) -->
+    <section id="screen-locked" class="screen screen--soil" hidden aria-labelledby="locked-title">
+      <div class="wrap wrap--center">
+        <img class="locked__icon" src="img/schloss.svg" alt="" width="10" height="12">
+        <p class="kicker">Noch gesperrt</p>
+        <h1 id="locked-title" class="screen-title" tabindex="-1"></h1>
+        <p id="locked-text" class="screen-hint"></p>
+        <div class="btn-col">
+          <a class="btn" id="btn-locked-back" href="./">Zum normalen Spiel</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hauptmenü -->
+    <section id="screen-menu" class="screen screen--menu" hidden aria-labelledby="menu-title">
+      <!-- Animierte Landschaft bei Nacht (eigene Pixel-Art), rein dekorativ -->
+      <div class="sky" aria-hidden="true">
+        <div class="sky__stars"></div>
+        <img class="sky__sun sky__moon" src="img/titel-mond.svg" alt="" width="20" height="20">
+        <div class="sky__clouds"></div>
+        <div class="sky__sea"></div>
+        <img class="sky__glow" src="img/titel-mondglanz.svg" alt="" width="24" height="22">
+        <img class="sky__island" src="img/titel-insel.svg" alt="" width="112" height="54">
+        <div class="sky__waves"></div>
+        <div class="sky__shade"></div>
+      </div>
+      <div class="menu">
+        <header class="logo">
+          <h1 id="menu-title" class="logo__title" tabindex="-1"></h1>
+          <p id="menu-splash" class="logo__splash" hidden></p>
+        </header>
+        <p id="menu-author" class="menu__author" hidden></p>
+        <nav class="btn-col menu__buttons" aria-label="Hauptmenü">
+          <button type="button" class="btn" id="btn-start">Spiel starten</button>
+          <button type="button" class="btn" id="btn-continue" disabled>Weiterspielen</button>
+          <button type="button" class="btn" id="btn-chapters">Kapitel</button>
+          <button type="button" class="btn" id="btn-achievements">Erfolge</button>
+        </nav>
+        <p id="menu-status" class="menu__status" aria-live="polite"></p>
+        <div class="menu__small">
+          <button type="button" class="btn btn--small btn--sound" id="btn-sound" aria-pressed="true">
+            <img src="img/ton.svg" alt="" width="12" height="12"><span id="sound-label">Ton: an</span>
+          </button>
+          <a class="btn btn--small" id="btn-home" href="./" hidden>Normales Spiel</a>
+        </div>
+      </div>
+      <footer class="footer">
+        Kein offizielles Minecraft-Produkt. Nicht von Mojang oder Microsoft genehmigt oder mit ihnen verbunden.
+      </footer>
+    </section>
+
+    <!-- Szene -->
+    <section id="screen-scene" class="screen" hidden aria-labelledby="scene-chapter">
+      <div class="wrap">
+        <header class="hud">
+          <button type="button" class="btn btn--small" id="btn-scene-menu">Menü</button>
+          <h1 class="hud__chapter" id="scene-chapter"></h1>
+          <button type="button" class="btn btn--small" id="btn-scene-lesson">Lektion</button>
+        </header>
+        <div class="xp" id="xp" role="progressbar" aria-label="Fortschritt in der Geschichte"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span class="xp__level" id="xp-level" aria-hidden="true">0%</span>
+          <div class="xp__bar"><div class="xp__fill" id="xp-fill"></div></div>
+        </div>
+        <figure class="scene-image" id="scene-figure" hidden>
+          <img id="scene-img" alt="">
+        </figure>
+        <article class="panel scene-text" id="scene-text" tabindex="-1"></article>
+        <div class="choices" id="scene-choices"></div>
+      </div>
+    </section>
+
+    <!-- Tod -->
+    <section id="screen-death" class="screen screen--death" hidden aria-labelledby="death-title">
+      <div class="wrap wrap--center">
+        <h1 id="death-title" class="death__title" tabindex="-1">Du bist gestorben!</h1>
+        <p class="death__choice" id="death-choice"></p>
+        <div class="panel death__explain">
+          <h2 class="death__label">So war es im Buch</h2>
+          <div id="death-text"></div>
+        </div>
+        <p class="death__score" id="death-score"></p>
+        <div class="btn-col">
+          <button type="button" class="btn" id="btn-respawn">Respawn</button>
+          <button type="button" class="btn" id="btn-death-menu">Hauptmenü</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lektion (Buch-und-Feder-Seite) -->
+    <section id="screen-lesson" class="screen" hidden aria-labelledby="lesson-title">
+      <div class="wrap wrap--center">
+        <div class="book">
+          <p class="book__page" id="lesson-page"></p>
+          <p class="book__kicker" id="lesson-kicker"></p>
+          <h1 class="book__title" id="lesson-title" tabindex="-1"></h1>
+          <p class="book__source" id="lesson-source" hidden></p>
+          <div class="book__text" id="lesson-text"></div>
+          <img class="book__quill" src="img/feder.svg" alt="" width="12" height="12">
+        </div>
+        <div class="btn-col">
+          <button type="button" class="btn" id="btn-lesson-next">Weiter</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kapitelübersicht -->
+    <section id="screen-chapters" class="screen" hidden aria-labelledby="chapters-title">
+      <div class="wrap">
+        <h1 id="chapters-title" class="screen-title" tabindex="-1">Kapitel</h1>
+        <p class="screen-hint">Nur Kapitel, die du schon erreicht hast, kannst du anwählen.</p>
+        <ol id="chapter-list" class="chapter-list"></ol>
+        <div id="chapter-extension" class="chapter-extension" hidden></div>
+        <div class="btn-col">
+          <button type="button" class="btn" id="btn-chapters-back">Zurück</button>
+          <button type="button" class="btn btn--small btn--danger" id="btn-reset">Fortschritt löschen</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Erfolge -->
+    <section id="screen-achievements" class="screen" hidden aria-labelledby="achievements-title">
+      <div class="wrap">
+        <h1 id="achievements-title" class="screen-title" tabindex="-1">Erfolge</h1>
+        <p class="screen-hint" id="achievements-count"></p>
+        <ul id="achievement-list" class="achievement-list"></ul>
+        <div class="btn-col">
+          <button type="button" class="btn" id="btn-achievements-back">Zurück</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ende -->
+    <section id="screen-end" class="screen" hidden aria-labelledby="end-title">
+      <div class="wrap">
+        <p class="kicker" id="end-kicker"></p>
+        <h1 id="end-title" class="screen-title" tabindex="-1">Ende</h1>
+        <div class="xp xp--full" aria-hidden="true">
+          <span class="xp__level">100%</span>
+          <div class="xp__bar"><div class="xp__fill" style="width:100%"></div></div>
+        </div>
+        <div class="panel end-text" id="end-text"></div>
+        <p class="end-stats" id="end-stats"></p>
+        <div class="btn-col">
+          <button type="button" class="btn" id="btn-quiz">Quiz starten</button>
+          <button type="button" class="btn" id="btn-end-menu">Hauptmenü</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quiz -->
+    <section id="screen-quiz" class="screen" hidden aria-labelledby="quiz-question">
+      <div class="wrap">
+        <p class="kicker" id="quiz-progress"></p>
+        <div class="panel quiz-question">
+          <h1 id="quiz-question" tabindex="-1"></h1>
+        </div>
+        <div class="choices" id="quiz-answers"></div>
+        <p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p>
+        <div class="btn-col">
+          <button type="button" class="btn" id="btn-quiz-next" hidden>Weiter</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quiz-Ergebnis -->
+    <section id="screen-result" class="screen" hidden aria-labelledby="result-title">
+      <div class="wrap wrap--center">
+        <h1 id="result-title" class="screen-title" tabindex="-1">Quiz-Ergebnis</h1>
+        <p class="result__score" id="result-score"></p>
+        <p class="result__text" id="result-text"></p>
+        <p class="result__best" id="result-best"></p>
+        <div class="btn-col">
+          <button type="button" class="btn" id="btn-quiz-again">Quiz wiederholen</button>
+          <button type="button" class="btn" id="btn-result-menu">Hauptmenü</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Einblendung «Erfolg erzielt!» -->
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Bestätigung -->
+    <dialog id="confirm-dialog" class="dialog" aria-labelledby="confirm-title">
+      <form method="dialog">
+        <h2 id="confirm-title" class="dialog__title"></h2>
+        <p id="confirm-text" class="dialog__text"></p>
+        <div class="btn-row">
+          <button type="submit" class="btn" value="cancel">Abbrechen</button>
+          <button type="submit" class="btn btn--danger" value="ok" id="confirm-ok">OK</button>
+        </div>
+      </form>
+    </dialog>
+
+  </main>
+</body>
+</html>

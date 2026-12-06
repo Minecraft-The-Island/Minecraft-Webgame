@@ -10,6 +10,13 @@
   var V = window.StoryValidator;
   var out = document.getElementById('k-out');
 
+  // Welche Datei? karte.html?datei=story-voll.json – nur einfache .json-Namen im selben Ordner
+  var FILE = (function () {
+    var m = /[?&]datei=([^&#]*)/.exec(location.search);
+    var name = m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
+    return /^[A-Za-z0-9_-]+\.json$/.test(name) ? name : 'story.json';
+  })();
+
   function $(id) {
     return document.getElementById(id);
   }
@@ -117,8 +124,16 @@
     }
     var s = section('Angaben (meta)');
     var box = el('dl', 'panel k-meta');
-    [['Titel', meta.titel], ['Autor', meta.autor], ['Untertitel', meta.untertitel], ['Schlusstext', meta.schluss]]
-      .forEach(function (row) {
+    var rows = [['Titel', meta.titel], ['Autor', meta.autor], ['Untertitel', meta.untertitel], ['Schlusstext', meta.schluss]];
+    if (isObj(meta.erweiterung)) {
+      rows.push(['Erweiterung', (meta.erweiterung.titel || '') + ' → ' + (meta.erweiterung.seite || '?') +
+        (filled(meta.erweiterung.text) ? '\n' + meta.erweiterung.text : '')]);
+    }
+    if (isObj(meta.freischalten)) {
+      rows.push(['Gesperrt bis', (meta.freischalten.datei || '?') + ' einmal durchgespielt ist' +
+        (filled(meta.freischalten.text) ? '\n' + meta.freischalten.text : '')]);
+    }
+    rows.forEach(function (row) {
         box.appendChild(el('dt', null, row[0]));
         var dd = el('dd');
         if (filled(row[1])) paragraphs(dd, row[1]);
@@ -338,6 +353,40 @@
     s.appendChild(list);
   }
 
+  var TYPE_TEXT = {
+    'tode': function (w) { return w + '× gestorben'; },
+    'kapitel': function (w) { return 'Kapitel ' + w + ' erreicht'; },
+    'kapitel-sauber': function (w) { return w + (w === 1 ? ' Kapitel' : ' Kapitel') + ' ohne Tod'; },
+    'lektionen': function () { return 'alle Lektionen gelesen'; },
+    'fallen': function () { return 'alle Fallen gesehen'; },
+    'ende': function () { return 'Ende erreicht'; },
+    'makellos': function () { return 'ganz ohne Tod durch'; },
+    'quiz': function () { return 'Quiz fehlerlos'; }
+  };
+
+  function renderAchievements(story) {
+    if (!Array.isArray(story.erfolge) || story.erfolge.length === 0) return;
+    var s = section('Eigene Erfolge (' + story.erfolge.length + ')');
+    var list = el('ul', 'k-achievements');
+    story.erfolge.forEach(function (a) {
+      if (!isObj(a)) return;
+      var item = el('li', 'panel k-achievement');
+      var icon = el('img', 'k-achievement__icon');
+      icon.src = 'img/erfolg-' + (/^[a-z0-9-]+$/.test(String(a.icon)) ? a.icon : 'stern') + '.svg';
+      icon.alt = '';
+      item.appendChild(icon);
+      var body = el('div');
+      body.appendChild(el('p', 'k-achievement__name', a.name || '(ohne Name)'));
+      body.appendChild(el('p', 'k-achievement__text', a.text || ''));
+      var how = TYPE_TEXT[a.typ];
+      var w = typeof a.wert === 'number' ? a.wert : 1;
+      body.appendChild(tag(how ? how(w) : 'unbekannter Typ', how ? 'next' : 'over'));
+      item.appendChild(body);
+      list.appendChild(item);
+    });
+    s.appendChild(list);
+  }
+
   /* ------------------------------------------------------------ Ablauf */
 
   function renderJsonError(error) {
@@ -376,6 +425,7 @@
       renderSolution(story, graph);
       renderChapters(story, graph);
       renderQuiz(story);
+      renderAchievements(story);
     } catch (e) {
       out.appendChild(el('p', 'k-bad',
         'Die Karte kann erst vollständig gezeichnet werden, wenn die Fehler oben behoben sind.'));
@@ -398,17 +448,26 @@
   }
 
   function loadFromServer() {
-    fetch('story.json', { cache: 'no-cache' })
+    var loading = out.querySelector('.karte-note');
+    if (loading) loading.textContent = FILE + ' wird geladen …';
+    // Umschalter zwischen den Geschichten und passender «Zum Spiel»-Link
+    Array.prototype.forEach.call(document.querySelectorAll('[data-datei]'), function (a) {
+      if (a.getAttribute('data-datei') === FILE) a.setAttribute('aria-current', 'page');
+    });
+    var play = $('k-play');
+    if (play && FILE === 'story-voll.json') play.href = 'vollversion.html';
+
+    fetch(FILE, { cache: 'no-cache' })
       .then(function (res) {
-        if (!res.ok) throw new Error('story.json wurde nicht gefunden (Fehler ' + res.status + ').');
+        if (!res.ok) throw new Error(FILE + ' wurde nicht gefunden (Fehler ' + res.status + ').');
         return res.text();
       })
-      .then(function (text) { render(text, 'story.json auf dem Server'); })
+      .then(function (text) { render(text, FILE + ' auf dem Server'); })
       .catch(function (e) {
         out.textContent = '';
         var msg = location.protocol === 'file:'
           ? 'Die Seite wurde direkt als Datei geöffnet. Starte einen lokalen Server (siehe README) oder wähle oben eine Datei aus.'
-          : (e && e.message ? e.message : 'story.json konnte nicht geladen werden.');
+          : (e && e.message ? e.message : FILE + ' konnte nicht geladen werden.');
         out.appendChild(el('p', 'k-bad', msg));
       });
   }

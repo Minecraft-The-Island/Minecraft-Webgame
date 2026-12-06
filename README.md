@@ -4,41 +4,55 @@ Eine interaktive Geschichte zum Roman **«Minecraft – Die Insel» von Max Broo
 Pixel-/Block-Look (Schulprojekt). Man liest eine Szene und
 entscheidet, wie es weitergeht. Wer so handelt wie die Figur im Buch, kommt weiter. Wer
 falsch wählt, «stirbt», erfährt, was im Buch wirklich passiert, und versucht es nochmals.
-Am Ende gibt es einen Schlusstext und ein Quiz.
+Am Ende gibt es einen Schlusstext und ein Quiz. Wer das Spiel einmal durchgespielt hat, schaltet
+die **Vollversion** frei: das ganze Buch, Kapitel für Kapitel.
 
 **Live:** https://minecraft-the-island.github.io/Minecraft-Webgame/
 
 - Reines HTML/CSS/JavaScript: kein Framework, kein Build-Schritt, keine npm-Pakete.
-- **Alle Inhalte stehen in [`story.json`](story.json)**, nichts davon ist im Code fest eingebaut.
+- **Alle Inhalte stehen in JSON-Dateien**, nichts davon ist im Code fest eingebaut.
   Das Format ist in [`STORY_FORMAT.md`](STORY_FORMAT.md) erklärt, dort steht auch ein fertiger
   Prompt, mit dem Claude aus euren Kapitelzusammenfassungen eine `story.json` erstellt.
-- Die `story.json` erzählt das Buch vom Prolog bis zum Epilog in **8 Spielkapiteln** mit je
-  ca. 3 Buchkapiteln, 17 Szenen und 8 Quizfragen. Ein Durchgang dauert etwa 13 Minuten.
-- Läuft auf iPhone (Safari) und am Laptop. Der Fortschritt wird im Browser gespeichert.
-- Extras: animierter Titelbildschirm, 8 Erfolge, eigene 8-Bit-Sounds (abschaltbar) und eine
-  **Story-Karte** mit allen Lösungen zum Prüfen.
+
+| | Normales Spiel | Vollversion |
+|---|---|---|
+| Datei | [`story.json`](story.json) | [`story-voll.json`](story-voll.json) |
+| Seite | `index.html` | `vollversion.html` (Nacht-Design mit Mond) |
+| Kapitel | 12 Spielkapitel, je 1–3 Buchkapitel | 23 Kapitel = 23 Buchkapitel (Prolog bis Epilog) |
+| Entscheidungen | 24 | 115 (5 pro Kapitel) |
+| Quizfragen | 10 | 16 |
+| Spielzeit | ca. 14 Minuten | ca. 40 Minuten |
+| Erfolge | 8 allgemeine | 12 eigene zum Buch |
+| Zugang | immer | erst nach einmal Durchspielen des normalen Spiels |
+
+- Läuft auf iPhone und iPad (Safari, hoch und quer) und am Laptop. Der Fortschritt wird im
+  Browser gespeichert.
+- Extras: animierter Titelbildschirm, 12 animierte Szenenbilder, Erfolge, eigene
+  8-Bit-Sounds (abschaltbar) und eine **Story-Karte** mit allen Lösungen zum Prüfen.
 
 ---
 
 ## Ordner und Dateien
 
 ```text
-index.html             Gerüst aller Bildschirme (Menü, Szene, Tod, Lektion, Kapitel, Erfolge, Ende, Quiz)
+index.html             Normales Spiel: Gerüst aller Bildschirme (Menü, Szene, Tod, Lektion, …)
+vollversion.html       Vollversion: dasselbe Gerüst, lädt story-voll.json (<body data-story="…">)
 karte.html             Story-Karte: ganzer Aufbau mit Lösungen und Fallen (Spoiler!)
-story.json             DIE Geschichte – die einzige Datei, die ihr normalerweise ändert
-STORY_FORMAT.md        Format von story.json + Prompt für Claude
-check-story.js         Prüft story.json (Node.js, ohne Pakete)
+story.json             Geschichte des normalen Spiels (12 Kapitel)
+story-voll.json        Geschichte der Vollversion (23 Kapitel × 5 Entscheidungen, eigene Erfolge)
+STORY_FORMAT.md        Format der Story-Dateien + Prompt für Claude
+check-story.js         Prüft eine Story-Datei (Node.js, ohne Pakete)
 css/style.css          Aussehen; Farben und Schriften stehen oben als Variablen
 css/karte.css          Zusätzliches Aussehen der Story-Karte
 js/app.js              Spiellogik inkl. Erfolge
 js/sound.js            Eigene 8-Bit-Sounds (im Browser erzeugt, keine Audiodateien)
 js/karte.js            Logik der Story-Karte
 js/story-validator.js  Prüfregeln – benutzt von App, Story-Karte UND check-story.js
-bilder/                Szenenbilder: Ankunft, Muh, das brennende Haus, Aufbruch (Feld "bild")
-img/                   Eigene Pixel-Art: Hintergrund, Stein-Buttons, Titelbild (Insel), Icons
+bilder/                12 animierte Szenenbilder (SVG, Feld "bild"), z. B. Ankunft, Höhle, Muh, Turm
+img/                   Eigene Pixel-Art: Hintergrund, Titelbild (Insel, Sonne, Mond), Erfolgs-Icons
 fonts/                 Press Start 2P und VT323 (lokal, SIL Open Font License)
 apple-touch-icon.png   Icon, wenn man die Seite auf dem iPhone zum Home-Bildschirm hinzufügt
-.github/workflows/     Prüft story.json bei jedem Push und veröffentlicht die Seite
+.github/workflows/     Prüft beide Story-Dateien bei jedem Push und veröffentlicht die Seite
 .nojekyll              Leere Datei: GitHub Pages liefert alles unverändert aus
 ```
 
@@ -66,14 +80,16 @@ python3 -m http.server 8000 --bind 0.0.0.0
 
 Die IP-Adresse des Laptops herausfinden (macOS: `ipconfig getifaddr en0`, Windows: `ipconfig`)
 und auf dem iPhone in Safari `http://<IP-Adresse>:8000` öffnen, z. B. `http://192.168.1.23:8000`.
+Auf dem iPad genauso. Im Querformat stehen Bild und Text nebeneinander, damit alle Wahlen ohne
+Scrollen sichtbar sind.
 
 ---
 
-## story.json prüfen
+## Story-Dateien prüfen
 
 ```bash
-node check-story.js              # prüft ./story.json
-node check-story.js andere.json  # prüft eine andere Datei
+node check-story.js                  # prüft ./story.json (normales Spiel)
+node check-story.js story-voll.json  # prüft die Vollversion
 ```
 
 Braucht nur [Node.js](https://nodejs.org) (keine `npm install`). Das Skript findet:
@@ -83,7 +99,8 @@ Braucht nur [Node.js](https://nodejs.org) (keine `npm install`). Das Skript find
 - `next`-Verweise auf Szenen, die es nicht gibt,
 - Szenen, die man vom Start aus nie erreicht, und Sackgassen,
 - Quizfragen, bei denen `richtig` nicht zu den Antworten passt,
-- Bilder, die im Ordner fehlen.
+- Bilder, Erfolgs-Icons und verlinkte Seiten, die im Ordner fehlen,
+- eine geschätzte Spielzeit über dem Ziel (`meta.zielzeit`, sonst 15 Minuten).
 
 **Fehler** (rot) müssen behoben werden, sonst zeigt die Web-App eine Fehlerseite.
 **Warnungen** (gelb) sind Hinweise, das Spiel läuft trotzdem. Exit-Code: 0 = ok, 1 = Fehler,
@@ -100,9 +117,11 @@ Dieselbe Prüfung läuft auf GitHub bei jedem Push automatisch (siehe *Deploymen
 - Zahlen: Kapitel, Szenen, Enden, Fallen, Länge des Weges, Quizfragen,
 - den **Lösungsweg** vom Start bis zum Ende,
 - pro Kapitel die Lektion und alle Szenen mit Pfeilen, «WEITER»- und «TOD»-Wahlen samt Erklärung,
-- das Quiz mit den richtigen Antworten.
+- das Quiz mit den richtigen Antworten,
+- bei der Vollversion die eigenen Erfolge und wovon die Freischaltung abhängt.
 
-Mit **«Andere Datei prüfen»** (oder Datei auf die Seite ziehen) lässt sich eine neue
+Oben wechselt man zwischen **story.json** und **story-voll.json**
+(`karte.html?datei=story-voll.json`). Mit **«Andere Datei prüfen»** (oder Datei auf die Seite ziehen) lässt sich eine neue
 `story.json` prüfen, **bevor** sie hochgeladen wird. Die Datei bleibt dabei auf dem Gerät.
 Die Karte ist im Spiel nicht verlinkt, weil sie alle Lösungen verrät.
 
@@ -128,7 +147,7 @@ Die Karte ist im Spiel nicht verlinkt, weil sie alle Lösungen verrät.
 
 Nach 1–2 Minuten ist die neue Version online. Zeigt der Browser noch die alte Fassung, die
 Seite neu laden (Browser speichern Dateien von GitHub Pages bis zu 10 Minuten zwischen).
-Ist `story.json` fehlerhaft, wird **nicht** veröffentlicht: Die alte Version bleibt online,
+Ist eine der beiden Story-Dateien fehlerhaft, wird **nicht** veröffentlicht: Die alte Version bleibt online,
 und im Tab **Actions** steht ein rotes ✗ mit der genauen Fehlermeldung.
 
 ---
@@ -137,7 +156,8 @@ und im Tab **Actions** steht ein rotes ✗ mit der genauen Fehlermeldung.
 
 Bei jedem Push auf `main` läuft die Action `.github/workflows/pages.yml`:
 
-1. **story.json prüfen** – `node check-story.js`. Fehler erscheinen rot im Lauf.
+1. **Prüfen** – `node check-story.js` und `node check-story.js story-voll.json`. Fehler
+   erscheinen rot im Lauf.
 2. **Veröffentlichen** – nur wenn die Prüfung bestanden ist. Die Dateien werden unverändert
    veröffentlicht, es gibt keinen Build-Schritt.
 
@@ -169,7 +189,22 @@ funktioniert sie im Unterordner `/Minecraft-Webgame/` genauso wie lokal.
   `css/style.css` (`.sky__sea`, `.sky__waves`, `.sky__clouds`). Bei «Bewegung reduzieren» im
   Betriebssystem steht alles still.
 
+## Vollversion
+
+- Im normalen Spiel steht in **Kapitel** unter dem letzten Kapitel der Knopf **«Vollversion»**.
+  Er ist gesperrt, bis man das normale Spiel einmal bis zum Ende gespielt hat. Dann erscheint
+  die Meldung «Freigeschaltet!» und der Knopf führt auf `vollversion.html`.
+- Wer `vollversion.html` direkt öffnet, ohne das normale Spiel geschafft zu haben, sieht
+  «Noch gesperrt» und einen Knopf zurück zum normalen Spiel.
+- Die Vollversion hat einen eigenen Spielstand und eigene Erfolge. Im Startmenü führt
+  **«Normales Spiel»** zurück.
+- Gesteuert wird das über zwei Felder in den Story-Dateien: `meta.erweiterung` in
+  `story.json` (der Knopf) und `meta.freischalten` in `story-voll.json` (die Sperre), siehe
+  [`STORY_FORMAT.md`](STORY_FORMAT.md#vollversion-erweiterung-und-freischalten).
+
 ## Erfolge
+
+### Normales Spiel
 
 | Erfolg          | So bekommt man ihn                                                   |
 |-----------------|----------------------------------------------------------------------|
@@ -182,14 +217,36 @@ funktioniert sie im Unterordner `/Minecraft-Webgame/` genauso wie lokal.
 | Makellos        | vom Start bis zum Ende ohne Tod und ohne Kapitelsprung               |
 | Quiz-Ass        | alle Quizfragen richtig beantworten                                  |
 
-Die Erfolge sind allgemein formuliert und passen zu jeder Geschichte. Erfolge, die mit einer
+Diese Erfolge sind allgemein formuliert und passen zu jeder Geschichte. Erfolge, die mit einer
 Geschichte nicht möglich sind (z. B. ohne Quiz), werden ausgeblendet.
+
+### Vollversion
+
+Die Vollversion bringt in `story-voll.json` (Feld `erfolge`) eigene Erfolge mit Bezug zum Buch:
+
+| Erfolg            | So bekommt man ihn                                         |
+|-------------------|------------------------------------------------------------|
+| Niemals aufgeben  | Kapitel 2 erreichen (der erste Apfel ist erkämpft)         |
+| Gestolpert        | zum ersten Mal sterben                                     |
+| Beste Freundin    | Kapitel 10 erreichen (Muh ist deine Freundin)              |
+| Diamantenfieber   | Kapitel 16 erreichen                                       |
+| Aus der Asche     | Kapitel 18 erreichen (nach dem brennenden Haus)            |
+| Weg des Würfels   | sechs Kapitel ohne einen einzigen Tod                      |
+| Bücherwurm        | alle 23 Lektionen lesen                                    |
+| Forscher          | jede falsche Wahl einmal ausprobieren                      |
+| Hartnäckig        | 25-mal sterben und weitermachen                            |
+| Unverwüstlich     | das ganze Buch vom Start bis zum Ende ohne Tod             |
+| Komfortzone verlassen | die Vollversion bis zum Ende spielen                   |
+| Lektionen-Meister | alle 16 Quizfragen richtig                                 |
 
 ## Spielstand
 
 Der Fortschritt (aktuelle Szene, erreichte Kapitel, Tode, Erfolge, bestes Quiz-Ergebnis) wird
 im `localStorage` des Browsers gespeichert, pro Gerät und Browser. Er gehört zum Titel in
-`meta.titel`. Ändert sich der Titel, beginnt man von vorn. Zurücksetzen: Startmenü →
+`meta.titel`, normales Spiel und Vollversion haben also getrennte Spielstände. Ändert sich der
+Titel, beginnt man von vorn. Dass das normale Spiel einmal durchgespielt wurde, wird zusätzlich
+unter `wdw-durchgespielt:story.json` gemerkt. Die Vollversion bleibt deshalb offen, auch wenn
+man den Fortschritt des normalen Spiels löscht. Zurücksetzen: Startmenü →
 **Kapitel** → **Fortschritt löschen**. Im privaten Modus speichern manche Browser nichts,
 das Spiel läuft trotzdem.
 
@@ -201,7 +258,9 @@ das Spiel läuft trotzdem.
   und [VT323](https://fonts.google.com/specimen/VT323) (Peter Hull), beide unter der
   SIL Open Font License 1.1, Lizenztexte in `fonts/`. Sie liegen lokal im Projekt, es werden
   keine Daten an Google übertragen.
-- **Grafiken:** ausschliesslich eigene Pixel-Art (`img/`, `bilder/`) und CSS. Es werden keine
+- **Grafiken:** ausschliesslich eigene Pixel-Art (`img/`, `bilder/`) und CSS. Die Szenenbilder
+  sind mit CSS im SVG animiert (Wellen, Feuer, Lava, Sterne), bei «Bewegung reduzieren» stehen
+  sie still. Es werden keine
   Original-Minecraft-Texturen, -Logos oder -Sounds verwendet.
 - **Sounds:** eigene Tonfolgen, die der Browser beim Spielen erzeugt. Keine Musik oder
   Geräusche aus Minecraft oder von anderen.

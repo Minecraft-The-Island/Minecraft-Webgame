@@ -22,12 +22,27 @@
   'use strict';
 
   var KNOWN_KEYS = {
-    root: ['meta', 'kapitel', 'start', 'szenen', 'quiz'],
-    meta: ['titel', 'autor', 'untertitel', 'schluss'],
+    root: ['meta', 'kapitel', 'start', 'szenen', 'quiz', 'erfolge'],
+    meta: ['titel', 'autor', 'untertitel', 'schluss', 'zielzeit', 'erweiterung', 'freischalten'],
+    erweiterung: ['titel', 'text', 'seite'],
+    freischalten: ['datei', 'seite', 'text'],
     kapitel: ['nr', 'titel', 'buchkapitel', 'lektion'],
     szene: ['id', 'kapitel', 'text', 'bild', 'choices'],
     choice: ['text', 'next', 'gameOver'],
-    quiz: ['frage', 'antworten', 'richtig']
+    quiz: ['frage', 'antworten', 'richtig'],
+    erfolg: ['id', 'icon', 'name', 'text', 'typ', 'wert']
+  };
+
+  // Erfolgs-Arten (siehe STORY_FORMAT.md); bei denen mit true braucht es "wert"
+  var ACHIEVEMENT_TYPES = {
+    'tode': true,
+    'kapitel': true,
+    'kapitel-sauber': true,
+    'lektionen': false,
+    'fallen': false,
+    'ende': false,
+    'makellos': false,
+    'quiz': false
   };
 
   function isObj(v) {
@@ -67,6 +82,29 @@
         }
       }
       warn(where + ': unbekanntes Feld ' + q(key) + ' wird ignoriert' + hint);
+    });
+  }
+
+  // meta.erweiterung / meta.freischalten: Objekt mit Pflichtfeldern aus Text
+  function checkLink(meta, key, required, err, warn) {
+    if (!hasOwn(meta, key)) return;
+    var obj = meta[key];
+    var where = 'meta.' + key;
+    if (!isObj(obj)) {
+      err(where + ' muss ein Objekt { … } sein.');
+      return;
+    }
+    checkUnknownKeys(obj, key, where, warn);
+    required.forEach(function (f) {
+      if (!isFilledStr(obj[f])) err(where + '.' + f + ' fehlt oder ist leer.');
+    });
+    Object.keys(obj).forEach(function (f) {
+      if (hasOwn(obj, f) && !isStr(obj[f])) err(where + '.' + f + ' muss Text sein.');
+    });
+    ['seite', 'datei'].forEach(function (f) {
+      if (isStr(obj[f]) && (obj[f].charAt(0) === '/' || /^[a-z]+:\/\//i.test(obj[f]))) {
+        warn(where + '.' + f + ' sollte ein relativer Pfad sein, z. B. "vollversion.html" – sonst klappt es auf GitHub Pages nicht.');
+      }
     });
   }
 
@@ -196,12 +234,18 @@
   /* -------------------------------------------------------------- Spielzeit */
 
   // Grobe Schätzung für einen Durchgang auf dem Lösungsweg: lesen mit ca.
-  // 160 Wörtern pro Minute, pro Klick 4 Sekunden (inkl. Überlegen), bei jeder
+  // 200 Wörtern pro Minute, pro Klick 3 Sekunden (inkl. Überlegen), bei jeder
   // vierten Entscheidung ein Tod mit Respawn, dazu Lektionen, Schluss und Quiz.
+  // (Erste Fassung rechnete mit 160 Wörtern und 4 s – echte Durchgänge waren schneller.)
   var TARGET_MINUTES = 15;
-  var WORDS_PER_SECOND = 160 / 60;
-  var CLICK_SECONDS = 4;
+  var WORDS_PER_SECOND = 200 / 60;
+  var CLICK_SECONDS = 3;
   var DEATH_RATE = 0.25;
+
+  function targetMinutes(story) {
+    var z = story && isObj(story.meta) ? story.meta.zielzeit : undefined;
+    return isInt(z) && z > 0 ? z : TARGET_MINUTES;
+  }
 
   function countWords(v) {
     if (!isStr(v)) return 0;
@@ -263,7 +307,7 @@
       minutes: Math.max(1, Math.round(seconds / 60)),
       words: Math.round(words),
       scenes: path.length,
-      target: TARGET_MINUTES
+      target: targetMinutes(story)
     };
   }
 
@@ -308,6 +352,15 @@
       });
       if (isStr(meta.schluss) && meta.schluss.trim() === '') {
         warn('meta.schluss ist leer – am Ende wird kein Schlusstext angezeigt.');
+      }
+      if (hasOwn(meta, 'zielzeit') && !(isInt(meta.zielzeit) && meta.zielzeit > 0)) {
+        err('meta.zielzeit muss eine ganze Zahl in Minuten sein (ohne Anführungszeichen), z. B. 15.');
+      }
+      checkLink(meta, 'erweiterung', ['titel', 'seite'], err, warn);
+      checkLink(meta, 'freischalten', ['datei', 'seite'], err, warn);
+      if (isObj(meta.freischalten) && isFilledStr(meta.freischalten.datei) &&
+          !/\.json$/i.test(meta.freischalten.datei)) {
+        warn('meta.freischalten.datei sollte eine .json-Datei sein, z. B. "story.json".');
       }
     }
 
@@ -469,9 +522,9 @@
           warn('Von diesen Szenen aus kommt man nie zu einem Ende (Schleife): ' + stuck.map(q).join(', ') + '.');
         }
         var time = errors.length ? null : estimatePlaytime(story, g);
-        if (time && time.minutes > TARGET_MINUTES) {
-          warn('Geschätzte Spielzeit ca. ' + time.minutes + ' Minuten – Ziel sind höchstens ' + TARGET_MINUTES +
-            '. Texte kürzen oder Kapitel zusammenlegen.');
+        if (time && time.minutes > time.target) {
+          warn('Geschätzte Spielzeit ca. ' + time.minutes + ' Minuten – Ziel sind höchstens ' + time.target +
+            ' (meta.zielzeit). Texte kürzen oder Kapitel zusammenlegen.');
         }
       }
     }
@@ -507,7 +560,64 @@
       });
     }
 
+    /* erfolge (optional – sonst gelten die Standard-Erfolge der App) */
+    if (hasOwn(story, 'erfolge')) {
+      if (!Array.isArray(story.erfolge) || story.erfolge.length === 0) {
+        err('"erfolge" muss eine Liste [ … ] mit mindestens einem Erfolg sein (oder ganz weglassen).');
+      } else {
+        var achIds = {};
+        story.erfolge.forEach(function (a, i) {
+          var where = 'Erfolg ' + (i + 1);
+          if (!isObj(a)) {
+            err(where + ' ist kein Objekt { … }.');
+            return;
+          }
+          if (isFilledStr(a.name)) where += ' (' + q(a.name) + ')';
+          checkUnknownKeys(a, 'erfolg', where, warn);
+          if (!isFilledStr(a.id)) {
+            err(where + ': "id" fehlt oder ist leer.');
+          } else if (hasOwn(achIds, a.id)) {
+            err(where + ': die ID ' + q(a.id) + ' kommt doppelt vor.');
+          } else {
+            achIds[a.id] = true;
+          }
+          if (!isFilledStr(a.name)) err(where + ': "name" fehlt oder ist leer.');
+          if (!isFilledStr(a.text)) err(where + ': "text" fehlt oder ist leer.');
+          if (hasOwn(a, 'icon') && !/^[a-z0-9-]+$/.test(String(a.icon))) {
+            err(where + ': "icon" ist der Name einer Datei img/erfolg-NAME.svg, nur Kleinbuchstaben, Zahlen und "-".');
+          }
+          if (!hasOwn(ACHIEVEMENT_TYPES, a.typ)) {
+            err(where + ': "typ" muss eines davon sein: ' + Object.keys(ACHIEVEMENT_TYPES).map(q).join(', ') +
+              '. Gefunden: ' + JSON.stringify(a.typ) + '.');
+            return;
+          }
+          if (ACHIEVEMENT_TYPES[a.typ]) {
+            if (!isInt(a.wert) || a.wert < 1) {
+              err(where + ': Typ ' + q(a.typ) + ' braucht "wert" als ganze Zahl ab 1.');
+            } else if (a.typ === 'kapitel' && !hasOwn(chapterNrs, a.wert)) {
+              err(where + ': Kapitel ' + a.wert + ' gibt es nicht.');
+            } else if (a.typ === 'kapitel-sauber' && Array.isArray(story.kapitel) && a.wert > story.kapitel.length) {
+              err(where + ': es gibt nur ' + story.kapitel.length + ' Kapitel, "wert" ist ' + a.wert + '.');
+            }
+          } else if (hasOwn(a, 'wert')) {
+            warn(where + ': Typ ' + q(a.typ) + ' braucht keinen "wert" – er wird ignoriert.');
+          }
+        });
+      }
+    }
+
     return { errors: errors, warnings: warnings };
+  }
+
+  // Alle Icon-Namen, die eine Geschichte braucht (für check-story.js)
+  function achievementIcons(story) {
+    if (!isObj(story) || !Array.isArray(story.erfolge)) return [];
+    var out = [];
+    story.erfolge.forEach(function (a) {
+      var icon = isObj(a) && isFilledStr(a.icon) ? a.icon : 'stern';
+      if (out.indexOf(icon) === -1) out.push(icon);
+    });
+    return out;
   }
 
   /* ------------------------------------------------------------ JSON parsen */
@@ -563,6 +673,8 @@
     solutionPath: solutionPath,
     estimatePlaytime: estimatePlaytime,
     progressOf: progressOf,
+    achievementIcons: achievementIcons,
+    achievementTypes: Object.keys(ACHIEVEMENT_TYPES),
     parseJson: parseJson
   };
 });
