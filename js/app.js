@@ -247,11 +247,16 @@
 
   // Merken, dass diese Geschichte einmal durchgespielt wurde (schaltet z. B. die Vollversion frei)
   function markDone() {
-    storage.set(DONE_PREFIX + STORY_URL, '1');
+    storage.set(doneKey(STORY_URL), '1');
   }
 
   function isDone(file) {
-    return storage.get(DONE_PREFIX + file) === '1';
+    return storage.get(doneKey(file)) === '1';
+  }
+
+  // "./story.json" und "story.json" sind dieselbe Datei
+  function doneKey(file) {
+    return DONE_PREFIX + String(file).replace(/^(?:\.\/)+/, '');
   }
 
   /* ------------------------------------------------------------ Helfer */
@@ -1145,7 +1150,7 @@
     var testUnlock = !!meta.freischalten &&
       /(?:^|&)freischalten(?:=|&|$)/.test(window.location.search.slice(1));
     if (testUnlock) {
-      storage.set(DONE_PREFIX + meta.freischalten.datei, '1');
+      storage.set(doneKey(meta.freischalten.datei), '1');
       if (window.history && window.history.replaceState) {
         window.history.replaceState(null, '', window.location.pathname);
       }

@@ -358,9 +358,16 @@
       }
       checkLink(meta, 'erweiterung', ['titel', 'seite'], err, warn);
       checkLink(meta, 'freischalten', ['datei', 'seite'], err, warn);
-      if (isObj(meta.freischalten) && isFilledStr(meta.freischalten.datei) &&
-          !/\.json$/i.test(meta.freischalten.datei)) {
-        warn('meta.freischalten.datei sollte eine .json-Datei sein, z. B. "story.json".');
+      if (isObj(meta.freischalten) && isFilledStr(meta.freischalten.datei)) {
+        var datei = meta.freischalten.datei;
+        if (!/\.json$/i.test(datei)) {
+          warn('meta.freischalten.datei sollte eine .json-Datei sein, z. B. "story.json".');
+        }
+        // Gemerkt wird «durchgespielt» unter dem reinen Dateinamen (data-story der Seite)
+        if (/[\/\\]/.test(datei) && datei.charAt(0) !== '/' && !/^[a-z]+:\/\//i.test(datei)) {
+          warn('meta.freischalten.datei sollte nur der Dateiname sein, z. B. "story.json" – ohne "./" und ohne Ordner' +
+            (/^(?:\.\/)+[^\/\\]+$/.test(datei) ? ' ("./" wird ignoriert).' : ', sonst bleibt die Seite gesperrt.'));
+        }
       }
     }
 
