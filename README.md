@@ -113,7 +113,7 @@ Dieselbe Prüfung läuft auf GitHub bei jedem Push automatisch (siehe *Deploymen
 **https://minecraft-the-island.github.io/Minecraft-Webgame/karte.html** (lokal:
 `http://localhost:8000/karte.html`) zeigt die ganze Geschichte auf einer Seite:
 
-- das Prüfergebnis (dieselben Regeln wie `check-story.js`, dazu fehlende Bilder),
+- das Prüfergebnis (dieselben Regeln wie `check-story.js`, dazu fehlende Bilder, Erfolgs-Icons und verlinkte Seiten),
 - Zahlen: Kapitel, Szenen, Enden, Fallen, Länge des Weges, Quizfragen,
 - den **Lösungsweg** vom Start bis zum Ende,
 - pro Kapitel die Lektion und alle Szenen mit Pfeilen, «WEITER»- und «TOD»-Wahlen samt Erklärung,
