@@ -196,6 +196,11 @@ funktioniert sie im Unterordner `/Minecraft-Webgame/` genauso wie lokal.
   die Meldung «Freigeschaltet!» und der Knopf führt auf `vollversion.html`.
 - Wer `vollversion.html` direkt öffnet, ohne das normale Spiel geschafft zu haben, sieht
   «Noch gesperrt» und einen Knopf zurück zum normalen Spiel.
+- **Zum Testen** (z. B. vor einer Präsentation) öffnet der Link
+  **https://minecraft-the-island.github.io/Minecraft-Webgame/vollversion.html?freischalten**
+  die Vollversion sofort, ohne Durchspielen. Das gilt danach dauerhaft auf diesem Gerät und
+  Browser, auch für den Knopf im normalen Spiel. Wieder sperren: in den Website-Daten des
+  Browsers den Eintrag `wdw-durchgespielt:story.json` löschen (oder die Website-Daten der Seite).
 - Die Vollversion hat einen eigenen Spielstand und eigene Erfolge. Im Startmenü führt
   **«Normales Spiel»** zurück.
 - Gesteuert wird das über zwei Felder in den Story-Dateien: `meta.erweiterung` in

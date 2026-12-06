@@ -1048,11 +1048,21 @@
     state = loadState();
     if (state.finished) markDone();
     document.title = meta.titel;
-    if (meta.freischalten && !isDone(meta.freischalten.datei)) {
+    // Test-Link: vollversion.html?freischalten öffnet die Sperre ohne Durchspielen
+    var testUnlock = !!meta.freischalten &&
+      /(?:^|&)freischalten(?:=|&|$)/.test(window.location.search.slice(1));
+    if (testUnlock) {
+      storage.set(DONE_PREFIX + meta.freischalten.datei, '1');
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', window.location.pathname);
+      }
+    }
+    if (meta.freischalten && !testUnlock && !isDone(meta.freischalten.datei)) {
       renderLocked();
       return;
     }
     renderMenu();
+    if (testUnlock) notify('Freigeschaltet!', 'Testmodus: ' + meta.titel, 'img/schloss-offen.svg');
   }
 
   /* ------------------------------------------------------------ Gesperrt */
