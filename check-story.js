@@ -72,9 +72,32 @@ var errors = result.errors.slice();
 var warnings = result.warnings.slice();
 
 // Zusätzlich (nur hier möglich): Gibt es die Dateien wirklich?
+// Jeder Pfadteil wird exakt verglichen: Mac und Windows finden "Bild.PNG" auch
+// als "bild.png", GitHub Pages aber nicht.
 var baseDir = path.dirname(file);
 function exists(rel) {
-  return fs.existsSync(path.join(baseDir, rel.replace(/^\/+/, '').split(/[?#]/)[0]));
+  var parts = rel.replace(/^\/+/, '').split(/[?#]/)[0].split(/[\/\\]/);
+  var dir = baseDir;
+  for (var i = 0; i < parts.length; i++) {
+    var name = parts[i];
+    if (name === '' || name === '.') continue;
+    if (name === '..') {
+      dir = path.dirname(dir);
+      continue;
+    }
+    var entries;
+    try {
+      entries = fs.readdirSync(dir);
+    } catch (e) {
+      return false; // kein Ordner (oder nicht lesbar)
+    }
+    // Umlaute vergleichbar machen (macOS speichert Dateinamen zerlegt)
+    var wanted = name.normalize('NFC');
+    var found = entries.some(function (entry) { return entry.normalize('NFC') === wanted; });
+    if (!found) return false;
+    dir = path.join(dir, name);
+  }
+  return true;
 }
 V.achievementIcons(story).forEach(function (icon) {
   if (!exists('img/erfolg-' + icon + '.svg')) {
