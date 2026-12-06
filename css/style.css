@@ -52,10 +52,22 @@
   --c-yellow: #ffff55;
   --c-green: #80ff20;
   --c-red: #ff5555;
-  --c-panel: rgba(8, 8, 10, 0.72);
+  --c-panel: rgba(8, 8, 12, 0.86);
 
-  --tile: url(../img/hintergrund.svg);
-  --soil: url(../img/erde.svg);
+  /* Spiel-Hintergrund: Himmel in Pixel-Bändern (CSS), Sterne und Inseln (img/spiel-*.svg).
+     --bp ist die Grösse eines Hintergrund-Pixels. Die untersten Bänder stecken im
+     Landschafts-Streifen (46 Pixel hoch), der Verlauf hier schliesst oben daran an. */
+  --bp: 3px;
+  --land: url(../img/spiel-land.svg);
+  --sky:
+    linear-gradient(to top,
+      #201d4b 0 calc(64 * var(--bp)),
+      #1b1a45 calc(64 * var(--bp)) calc(84 * var(--bp)),
+      #16173e calc(84 * var(--bp)) 52%,
+      #121436 52% 66%,
+      #0e112e 66% 80%,
+      #0b0d27 80% 92%,
+      #090b22 92%);
 
   --max: 46rem;
   --gap: 12px;
@@ -75,7 +87,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  background: var(--c-bg);
+  background: #0b0d27;
 }
 
 body {
@@ -86,13 +98,41 @@ body {
   font-family: var(--font-text);
   font-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.75rem);
   line-height: 1.22;
-  background-color: var(--c-bg);
-  background-image: var(--tile);
-  background-size: 64px 64px;
   -webkit-font-smoothing: none;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
   overflow-wrap: break-word;
+}
+
+/* Ruhiger Nachthimmel über dem Meer hinter allen Spielbildschirmen (fixiert,
+   damit er beim Scrollen stehen bleibt; position: fixed funktioniert auch auf dem iPad) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    var(--land) left bottom / calc(240 * var(--bp)) calc(46 * var(--bp)) repeat-x,
+    url(../img/spiel-sterne.svg) left top / calc(160 * var(--bp)) calc(120 * var(--bp)) repeat,
+    var(--sky);
+}
+
+@media (min-width: 700px) {
+  :root { --bp: 4px; }
+}
+
+.theme-voll {
+  --land: url(../img/spiel-land-nacht.svg);
+  --sky:
+    linear-gradient(to top,
+      #121b40 0 calc(64 * var(--bp)),
+      #0f1738 calc(64 * var(--bp)) calc(84 * var(--bp)),
+      #0d1432 calc(84 * var(--bp)) 52%,
+      #0b112c 52% 66%,
+      #090e26 66% 80%,
+      #070b20 80% 92%,
+      #05081a 92%);
 }
 
 img {
@@ -148,8 +188,8 @@ p {
 }
 
 .screen--soil {
-  background-image: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), var(--soil);
-  background-size: 64px 64px;
+  /* Lade-, Fehler- und Sperrbildschirm: derselbe Himmel, nur etwas dunkler */
+  background: rgba(0, 0, 0, 0.25);
 }
 
 .screen--menu {
@@ -862,10 +902,7 @@ a.btn {
 
 /* ---------- Tod ---------- */
 .screen--death {
-  background-image:
-    linear-gradient(rgba(150, 0, 0, 0.5), rgba(70, 0, 0, 0.78)),
-    var(--tile);
-  background-size: auto, 64px 64px;
+  background-image: linear-gradient(rgba(150, 0, 0, 0.55), rgba(70, 0, 0, 0.8));
 }
 
 .screen--death.is-active {

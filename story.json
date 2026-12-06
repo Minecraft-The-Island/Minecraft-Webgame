@@ -6,7 +6,7 @@
     "schluss": "Aus dem Gestrandeten ohne Erinnerung ist jemand geworden, der plant, Fehler eingesteht und immer wieder aufsteht. Jede Lektion hat er sich hart erarbeitet – und du jetzt auch.\n\nDenn was du baust, formt die Welt. Und die Welt formt dich.",
     "erweiterung": {
       "titel": "Vollversion",
-      "text": "Alle 23 Buchkapitel mit je 5 Entscheidungen",
+      "text": "Alle 23 Buchkapitel, mit 2 bis 4 Entscheidungen pro Kapitel",
       "seite": "vollversion.html"
     }
   },
@@ -152,21 +152,11 @@
     {
       "id": "k4s1",
       "kapitel": 4,
-      "text": "Dein Essen ist aufgebraucht. Ohne vollen Magen heilt dein verletzter Knöchel nicht, und nirgends wächst ein Apfel. Vor Wut schlägst du sogar ein Huhn.\n\nDa muht die Kuh, ganz ruhig, als wollte sie dich bremsen.",
-      "choices": [
-        { "text": "Weiter wüten – irgendwer muss schuld sein!", "gameOver": "Im Buch bringt das Muhen der Kuh den Erzähler zur Vernunft. Mit Wut löst er kein einziges Problem." },
-        { "text": "Nachts ohne Plan auf Monsterjagd gehen", "gameOver": "Im Buch will der Erzähler die Monster zuerst aus sicherer Entfernung beobachten. Schritt für Schritt statt kopflos." },
-        { "text": "Durchatmen und dir einen Plan überlegen", "next": "k4s2" }
-      ]
-    },
-    {
-      "id": "k4s2",
-      "kapitel": 4,
-      "text": "Du entwickelst eine Methode: planen, präparieren, priorisieren, üben – und dabei besonnen bleiben. Zuerst willst du verstehen, woher die Monster kommen.\n\nAber wie beobachtest du sie, ohne selbst zur Beute zu werden?",
+      "text": "Dein Essen ist aufgebraucht, und nirgends wächst ein Apfel. Vor Wut schlägst du sogar ein Huhn – da muht die Kuh, ganz ruhig, als wollte sie dich bremsen.\n\nDu atmest durch und entwickelst eine Methode: planen, präparieren, priorisieren, üben – und besonnen bleiben. Zuerst willst du verstehen, woher die Monster kommen. Doch wie beobachtest du sie, ohne selbst zur Beute zu werden?",
       "choices": [
         { "text": "Nachts draussen hinter einem Baum lauern", "gameOver": "Im Buch beobachtet der Erzähler die Monster aus einem sicheren Raum mit Glaswand. Draussen wäre er selbst zum Ziel geworden." },
-        { "text": "Einen Tunnel zu einem Beobachtungsraum mit Glaswand graben", "next": "k5s1" },
-        { "text": "Die Hüttentür offen lassen und hinausspähen", "gameOver": "Im Buch bleibt der Erzähler hinter festen Wänden. Eine offene Tür ist eine Einladung für jedes Monster." }
+        { "text": "Die Hüttentür offen lassen und hinausspähen", "gameOver": "Im Buch bleibt der Erzähler hinter festen Wänden. Eine offene Tür ist eine Einladung für jedes Monster." },
+        { "text": "Einen Tunnel zu einem Beobachtungsraum mit Glaswand graben", "next": "k5s1" }
       ]
     },
     {
@@ -176,8 +166,8 @@
       "text": "Hinter der Glaswand lernst du viel: Monster entstehen aus dem Nichts, und im Schatten verbrennt ein Zombie nicht. Doch du bist am Verhungern. Beim Giessen hast du deine Samen ins Meer gespült.\n\nVerzweifelt hebst du die Axt gegen die Kuh. Sie schaut dich nur an.",
       "choices": [
         { "text": "Zuschlagen – Hunger ist Hunger", "gameOver": "Im Buch hält ihn der Blick der Kuh auf. Er tauft sie Muh und merkt, wie einsam er ohne Freundin wäre." },
-        { "text": "Die Kuh wegjagen, damit du sie nicht ansehen musst", "gameOver": "Im Buch jagt der Erzähler die Kuh nicht weg. Sie wird seine beste Freundin und Ratgeberin." },
-        { "text": "Die Axt sinken lassen und der Kuh einen Namen geben", "next": "k5s2" }
+        { "text": "Die Axt sinken lassen und der Kuh einen Namen geben", "next": "k5s2" },
+        { "text": "Die Kuh wegjagen, damit du sie nicht ansehen musst", "gameOver": "Im Buch jagt der Erzähler die Kuh nicht weg. Sie wird seine beste Freundin und Ratgeberin." }
       ]
     },
     {
@@ -185,9 +175,9 @@
       "kapitel": 5,
       "text": "Mit Zombie-Fleisch und Milch überstehst du den Hunger. Rund um einen Baum voller Fackeln erscheinen keine Monster, und du lernst: Wasser erzeugt hier neues Wasser.\n\nDoch dein Kopf ist wie vernebelt. Du machst Fehler über Fehler.",
       "choices": [
-        { "text": "Das Schaf Feuerstein scheren und ein Bett bauen", "next": "k6s1" },
         { "text": "Noch eine Nacht durcharbeiten", "gameOver": "Im Buch merkt der Erzähler, dass ihm Schlaf fehlt. Erst im eigenen Bett wird sein Kopf wieder klar." },
-        { "text": "Den Nebel im Kopf ignorieren – das geht vorbei", "gameOver": "Im Buch geht es nicht von selbst vorbei. Er baut aus Wolle und Holz ein Bett und schläft zum ersten Mal." }
+        { "text": "Den Nebel im Kopf ignorieren – das geht vorbei", "gameOver": "Im Buch geht es nicht von selbst vorbei. Er baut aus Wolle und Holz ein Bett und schläft zum ersten Mal." },
+        { "text": "Das Schaf Feuerstein scheren und ein Bett bauen", "next": "k6s1" }
       ]
     },
     {
@@ -195,9 +185,9 @@
       "kapitel": 6,
       "text": "Ausgeschlafen gestehst du dir ein: Du hast Angst vor den Monstern. Doch für eine Angelrute brauchst du Spinnenseide.\n\nDraussen lauert eine Spinne. Dein Pfeil trifft – aber sie lebt noch und rast auf dich zu.",
       "choices": [
+        { "text": "Standhalten und mit der Steinaxt kämpfen", "next": "k6s2" },
         { "text": "Wegrennen und die Tür verriegeln", "gameOver": "Im Buch kämpft der Erzähler trotz Angst weiter. Mut heisst nicht, keine Angst zu haben." },
-        { "text": "Die Spinne mit blossen Händen angreifen", "gameOver": "Im Buch beisst ihn die Spinne schwer. Nur mit der Steinaxt kann er sie besiegen." },
-        { "text": "Standhalten und mit der Steinaxt kämpfen", "next": "k6s2" }
+        { "text": "Die Spinne mit blossen Händen angreifen", "gameOver": "Im Buch beisst ihn die Spinne schwer. Nur mit der Steinaxt kann er sie besiegen." }
       ]
     },
     {
@@ -206,9 +196,9 @@
       "bild": "bilder/angeln.svg",
       "text": "Mit der Angel fängst du Fische, und aus Weizen backst du Brot. Einmal ziehst du alte Lederstiefel aus dem Meer. Gehörten sie jemandem?\n\nUnter Tage findest du Eisen und rätselhaftes Redstone. Mit Helm, Brustpanzer und deinem Schwert Protektor erreichst du eine riesige Höhle voller Skelette.",
       "choices": [
-        { "text": "Dich anschleichen und aus dem Hinterhalt angreifen", "next": "k7s1" },
         { "text": "Umkehren und nie mehr nach unten gehen", "gameOver": "Im Buch wagt sich der Erzähler in die Höhle. Wer nicht wagt, der nicht gewinnt." },
-        { "text": "Laut brüllend mitten hinein stürmen", "gameOver": "Im Buch hätten ihn die Skelette von allen Seiten beschossen. Er wählt einen klügeren Weg." }
+        { "text": "Laut brüllend mitten hinein stürmen", "gameOver": "Im Buch hätten ihn die Skelette von allen Seiten beschossen. Er wählt einen klügeren Weg." },
+        { "text": "Dich anschleichen und aus dem Hinterhalt angreifen", "next": "k7s1" }
       ]
     },
     {
@@ -216,9 +206,9 @@
       "kapitel": 7,
       "text": "Mit Knochenmehl düngst du deinen Garten, mit Weizen vermehrst du Hühner und Schafe. Endlich hast du Routine.\n\nDoch plötzlich halten die Monster doppelt so viel aus. Gleichzeitig kribbelt deine linke Hand – bisher konntest du darin nichts halten.",
       "choices": [
+        { "text": "Einen Schild in die linke Hand nehmen und neu kämpfen lernen", "next": "k7s2" },
         { "text": "Weiterkämpfen wie immer – bisher hat es ja geklappt", "gameOver": "Im Buch hat sich die Welt verändert, also verändert sich der Erzähler mit ihr. Mit der alten Taktik hätte er verloren." },
-        { "text": "Nie mehr hinausgehen und nur noch in der Hütte bleiben", "gameOver": "Im Buch versteckt sich der Erzähler nicht. Er nimmt einen Schild in die linke Hand und passt sich an." },
-        { "text": "Einen Schild in die linke Hand nehmen und neu kämpfen lernen", "next": "k7s2" }
+        { "text": "Nie mehr hinausgehen und nur noch in der Hütte bleiben", "gameOver": "Im Buch versteckt sich der Erzähler nicht. Er nimmt einen Schild in die linke Hand und passt sich an." }
       ]
     },
     {
@@ -227,9 +217,9 @@
       "bild": "bilder/lava.svg",
       "text": "Der Schild hält Pfeile ab, und gegen Zombies übst du eine neue Kampftechnik. Mitten im Kampf stehst du plötzlich am Rand einer riesigen Schlucht mit einem Lavasee.\n\nEin Zombie stösst dich hinein. Du brennst!",
       "choices": [
-        { "text": "Dich in den nahen Wasserfall retten", "next": "k8s1" },
         { "text": "Brennend weiterkämpfen", "gameOver": "Im Buch rettet sich der Erzähler sofort in einen Wasserfall. Hätte er weitergekämpft, wäre er verbrannt." },
-        { "text": "Quer durch die Lava zum anderen Ufer", "gameOver": "Im Buch ist Lava tödlich. Wer auf die Umgebung achtet, sieht den rettenden Wasserfall." }
+        { "text": "Quer durch die Lava zum anderen Ufer", "gameOver": "Im Buch ist Lava tödlich. Wer auf die Umgebung achtet, sieht den rettenden Wasserfall." },
+        { "text": "Dich in den nahen Wasserfall retten", "next": "k8s1" }
       ]
     },
     {
@@ -238,8 +228,8 @@
       "bild": "bilder/schlucht.svg",
       "text": "Unten in der Schlucht wird Lava mit Wasser zu Schwarzstein. Du findest Gold und Diamanten und schmiedest dein Diamantschwert Blitz. Eine Gestalt mit Hut entpuppt sich als Hexe – du besiegst sie knapp.\n\nZurück an der Oberfläche siehst du, wie kahl die Insel ist. Die Apfelbäume hast du verheizt.",
       "choices": [
-        { "text": "Die restlichen Bäume auch fällen – du brauchst Holz", "gameOver": "Im Buch bereut der Erzähler, die Apfelbäume verheizt zu haben. Er pflanzt nach, statt noch mehr abzuholzen." },
         { "text": "Die halbe Insel wieder in ihren Urzustand versetzen", "next": "k8s2" },
+        { "text": "Die restlichen Bäume auch fällen – du brauchst Holz", "gameOver": "Im Buch bereut der Erzähler, die Apfelbäume verheizt zu haben. Er pflanzt nach, statt noch mehr abzuholzen." },
         { "text": "Nach noch mehr Gold graben, der Rest ist egal", "gameOver": "Im Buch packt den Erzähler zwar das Goldfieber, doch dann denkt er an die Insel. Ohne gesunde Insel gibt es auch kein Essen." }
       ]
     },
@@ -250,23 +240,33 @@
       "text": "Du pflanzt jeden gefällten Baum nach und baust ein Haus mit Küche, Whirlpool und einem Turm bis in die Wolken. Von oben siehst du: Du bist wirklich allein.\n\nDas Hühnergehege ist überfüllt. Du tötest alle Hühner bis auf drei Küken – und fühlst dich danach schrecklich.",
       "choices": [
         { "text": "Gleich auch noch die Schafe loswerden", "gameOver": "Im Buch hat der Erzähler ein schlechtes Gewissen. Er schwört, nur noch aus Not zu töten. Alles hat seinen Preis." },
-        { "text": "Das schlechte Gefühl einfach vergessen", "gameOver": "Im Buch nimmt der Erzähler sein schlechtes Gewissen ernst. Daraus wird ein Schwur: nur noch töten, wenn er sonst verhungert." },
-        { "text": "Schwören, nur noch zu töten, wenn du sonst verhungerst", "next": "k9s1" }
+        { "text": "Schwören, nur noch zu töten, wenn du sonst verhungerst", "next": "k9s1" },
+        { "text": "Das schlechte Gefühl einfach vergessen", "gameOver": "Im Buch nimmt der Erzähler sein schlechtes Gewissen ernst. Daraus wird ein Schwur: nur noch töten, wenn er sonst verhungert." }
       ]
     },
     {
       "id": "k9s1",
       "kapitel": 9,
       "bild": "bilder/feuer.svg",
-      "text": "Ein Creeper explodiert im Eingang. Lava fliesst herein, dein ganzes Haus brennt! Durch die Toilette entkommst du ins Meer.\n\nDoch die Lava fliesst auf die Weide zu, und die Tiere begreifen die Gefahr nicht.",
+      "text": "Ein Creeper explodiert im Eingang. Lava fliesst herein, dein ganzes Haus brennt!\n\nFlammen versperren die Tür. Nur das Badezimmer brennt noch nicht – und die Toilette führt direkt ins Meer.",
       "choices": [
-        { "text": "Ans Ufer schwimmen und dich verstecken", "gameOver": "Im Buch lässt der Erzähler die Tiere nicht im Stich. Er zerschlägt den Whirlpool, und das Wasser macht die Lava zu Schwarzstein." },
-        { "text": "Zum Turm springen und den Whirlpool zerschlagen", "next": "k9s2" },
-        { "text": "Abwarten, die Tiere laufen schon von selbst weg", "gameOver": "Im Buch fliehen die Tiere nicht, ein Huhn verbrennt sogar. Der Erzähler muss handeln." }
+        { "text": "Durch die brennende Tür rennen", "gameOver": "Im Buch flieht der Erzähler durch die Toilette ins Meer. Durch die Flammen hätte er es nie geschafft." },
+        { "text": "Im Badezimmer warten, bis das Feuer ausgeht", "gameOver": "Im Buch frisst sich das Feuer durch das ganze Haus. Der Erzähler muss sofort raus." },
+        { "text": "Durch die Toilette ins Meer flüchten", "next": "k9s2" }
       ]
     },
     {
       "id": "k9s2",
+      "kapitel": 9,
+      "text": "Du tauchst im Meer auf. Die Lava fliesst auf die Weide zu, doch die Tiere begreifen die Gefahr nicht.\n\nEinen Eimer hast du nicht – aber oben am Turm steht dein Whirlpool, voller Wasser.",
+      "choices": [
+        { "text": "Ans Ufer schwimmen und dich verstecken", "gameOver": "Im Buch lässt der Erzähler die Tiere nicht im Stich. Er zerschlägt den Whirlpool, und das Wasser macht die Lava zu Schwarzstein." },
+        { "text": "Zum Turm springen und den Whirlpool zerschlagen", "next": "k9s3" },
+        { "text": "Abwarten, die Tiere laufen schon von selbst weg", "gameOver": "Im Buch fliehen die Tiere nicht, ein Huhn verbrennt sogar. Der Erzähler muss handeln." }
+      ]
+    },
+    {
+      "id": "k9s3",
       "kapitel": 9,
       "text": "Das Wasser verwandelt die Lava in Schwarzstein, doch dein Haus ist verloren. Du fühlst dich als Versager. Da stösst dich Muh zur Seite – gerade bevor dich ein Zombie erwischt.\n\nDu sitzt in der Asche. Wie geht es weiter?",
       "choices": [
@@ -304,27 +304,17 @@
       "choices": [
         { "text": "Ausbrechen und dich zur Oberfläche durchkämpfen", "gameOver": "Im Buch scheitern alle Fluchtversuche. Der Erzähler nutzt lieber sein Wissen." },
         { "text": "Schlafen und hoffen, dass Muh dich findet", "gameOver": "Im Buch rettet ihn kein Wunder, sondern sein Wissen: Er legt einen Teich an und fängt Lachse." },
-        { "text": "Zu einer Quelle graben, einen Teich anlegen und angeln", "next": "k11s2" }
-      ]
-    },
-    {
-      "id": "k11s2",
-      "kapitel": 11,
-      "text": "Satt und mit neuer Rüstung liest du weiter. Ein Buch über Navigation verrät: Ein Kompass zeigt immer zum Startpunkt. Und in den Redstone-Büchern steht, wie man TNT zündet.\n\nDie Monsterfabriken unter der Insel sind noch da.",
-      "choices": [
-        { "text": "Sofort mit dem TNT losstürmen", "gameOver": "Im Buch bereitet sich der Erzähler einen ganzen Monat lang vor. Ohne Plan wäre der Angriff gescheitert." },
-        { "text": "Einen Monat lang den Angriff genau planen", "next": "k12s1" },
-        { "text": "Die Fabriken vergessen und nie mehr nach unten gehen", "gameOver": "Im Buch lässt der Erzähler die Gefahr nicht einfach liegen. Er plant den Krieg gegen die Monsterfabriken." }
+        { "text": "Zu einer Quelle graben, einen Teich anlegen und angeln", "next": "k12s1" }
       ]
     },
     {
       "id": "k12s1",
       "kapitel": 12,
-      "text": "Mit Kompass, Fallen und Werfern ziehst du in den Krieg. Lava zerstört die Spinnenfabrik, Werfer beschiessen die Skelette, Zombies und Hexen tappen in deine Fallen.\n\nNur noch die letzte Monsterfabrik ist übrig – voller Zombies.",
+      "text": "Satt und mit neuer Rüstung liest du weiter: Ein Kompass zeigt immer zum Startpunkt, und Redstone kann TNT zünden. Einen Monat lang planst du den Angriff. Dann fällt eine Monsterfabrik nach der anderen: Lava, Werfer und Fallen erledigen Spinnen, Skelette und Hexen.\n\nNur noch die letzte Fabrik ist übrig – voller Zombies.",
       "choices": [
         { "text": "Mit dem Schwert mitten hineinstürmen", "gameOver": "Im Buch kämpft der Erzähler mit Köpfchen statt mit Gewalt. Eine Wasserwand hält die Zombies auf, das TNT erledigt den Rest." },
-        { "text": "Das TNT ohne Deckung zünden", "gameOver": "Im Buch schützt sich der Erzähler hinter einer Wand aus Glas und Wasser. Ohne Deckung hätte ihn die Explosion selbst getroffen." },
-        { "text": "Eine Wand aus Glas und Wasser bauen, dann die Decke mit TNT sprengen", "next": "k12s2" }
+        { "text": "Eine Wand aus Glas und Wasser bauen, dann die Decke mit TNT sprengen", "next": "k12s2" },
+        { "text": "Das TNT ohne Deckung zünden", "gameOver": "Im Buch schützt sich der Erzähler hinter einer Wand aus Glas und Wasser. Ohne Deckung hätte ihn die Explosion selbst getroffen." }
       ]
     },
     {
@@ -333,8 +323,8 @@
       "text": "Die Decke reisst auf – doch direkt darüber liegt das Meer! Wasser stürzt herein, und Kies versperrt deinen Rückweg.\n\nDie Luft wird knapp.",
       "choices": [
         { "text": "Den Kies mit blossen Händen wegschaufeln", "gameOver": "Im Buch bleibt dafür keine Zeit. Fast ertrunken schwimmt der Erzähler nach oben – wie bei seiner Ankunft." },
-        { "text": "Nach oben schwimmen, so wie ganz am Anfang", "next": "k12s3" },
-        { "text": "Luft anhalten und warten, bis das Wasser abfliesst", "gameOver": "Im Buch fliesst das Meer nicht ab. Der Erzähler rettet sich nur, weil er nach oben schwimmt." }
+        { "text": "Luft anhalten und warten, bis das Wasser abfliesst", "gameOver": "Im Buch fliesst das Meer nicht ab. Der Erzähler rettet sich nur, weil er nach oben schwimmt." },
+        { "text": "Nach oben schwimmen, so wie ganz am Anfang", "next": "k12s3" }
       ]
     },
     {

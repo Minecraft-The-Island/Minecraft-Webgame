@@ -37,9 +37,9 @@ ein anderer Claude-Chat aus euren Kapitelzusammenfassungen eine passende `story.
 
 Vollständige Beispiele im Projekt, beide zu «Die Insel» nach dem Roman von Max Brooks:
 
-- `story.json`: 12 Spielkapitel, 25 Szenen, 10 Quizfragen (ca. 14 Minuten),
-- `story-voll.json`: 23 Kapitel mit je 5 Entscheidungen, 116 Szenen, 16 Quizfragen und
-  12 eigene Erfolge (ca. 40 Minuten).
+- `story.json`: 12 Spielkapitel, 23 Entscheidungen (1–3 pro Kapitel), 10 Quizfragen (ca. 13 Minuten),
+- `story-voll.json`: 23 Kapitel mit 64 Entscheidungen (2–4 pro Kapitel), 16 Quizfragen und
+  12 eigene Erfolge (ca. 29 Minuten).
 
 ---
 
@@ -66,7 +66,7 @@ Zwei optionale Felder in `meta` verbinden das normale Spiel mit der Vollversion.
 ```json
 "erweiterung": {
   "titel": "Vollversion",
-  "text": "Alle 23 Buchkapitel mit je 5 Entscheidungen",
+  "text": "Alle 23 Buchkapitel, mit 2 bis 4 Entscheidungen pro Kapitel",
   "seite": "vollversion.html"
 }
 ```
@@ -215,7 +215,7 @@ Szene, die es nicht mehr gibt, wird er automatisch verworfen.
 ## Umfang und Spielzeit
 
 Ziel im normalen Spiel: **ein Durchgang dauert höchstens 15 Minuten.** (Für die
-Vollversion steht in `meta.zielzeit` 60 Minuten.) Die Zeit hängt vor allem an der Zahl
+Vollversion steht in `meta.zielzeit` 40 Minuten.) Die Zeit hängt vor allem an der Zahl
 der Szenen und an der Textlänge. Ein langes Buch passt darum nicht 1:1 hinein:
 **mehrere Buchkapitel werden zu einem Spielkapitel zusammengefasst** (z. B. 23 Buchkapitel
 → 12 Spielkapitel mit je 1–3 Buchkapiteln). Die Grenzen legt man am besten an
@@ -224,7 +224,7 @@ Wendepunkte der Handlung.
 | Feld                  | Richtwert                                           |
 |-----------------------|-----------------------------------------------------|
 | Spielkapitel          | 12 (Vollversion: 1 pro Buchkapitel)                 |
-| Szenen pro Kapitel    | 2 (also ca. 25 Szenen; Vollversion: 5)              |
+| Szenen pro Kapitel    | 1–3 je nach Handlung (Vollversion: 2–4)             |
 | Szenentext            | 3–4 kurze Sätze, höchstens ca. 60 Wörter             |
 | Wahl                  | 2–3 pro Szene, je höchstens ca. 80 Zeichen           |
 | `gameOver`-Erklärung  | 1–2 Sätze, höchstens ca. 30 Wörter                   |
@@ -232,8 +232,12 @@ Wendepunkte der Handlung.
 | `schluss`             | 2–3 Sätze                                           |
 | Quizfragen            | 10 (Vollversion: 16)                                |
 
-Damit kommt man auf etwa **14 Minuten**. Die Vollversion mit 23 × 5 Entscheidungen
-dauert ca. 40 Minuten.
+Damit kommt man auf etwa **13 Minuten**. Die Vollversion mit 64 Entscheidungen dauert
+ca. 29 Minuten.
+
+Nicht jedes Kapitel braucht gleich viele Entscheidungen: ruhige Kapitel kommen mit 1–2 aus,
+Höhepunkte (z. B. der Brand oder der Krieg gegen die Monsterfabriken) bekommen mehr.
+Was zwischen zwei Szenen passiert, steht kurz im Text der nächsten Szene.
 
 `check-story.js` und die Story-Karte **schätzen die Spielzeit** (Lösungsweg lesen mit ca.
 200 Wörtern pro Minute, 3 Sekunden pro Klick, bei jeder vierten Entscheidung ein Tod,

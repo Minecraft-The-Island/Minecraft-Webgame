@@ -19,9 +19,9 @@ die **Vollversion** frei: das ganze Buch, Kapitel für Kapitel.
 | Datei | [`story.json`](story.json) | [`story-voll.json`](story-voll.json) |
 | Seite | `index.html` | `vollversion.html` (Nacht-Design mit Mond) |
 | Kapitel | 12 Spielkapitel, je 1–3 Buchkapitel | 23 Kapitel = 23 Buchkapitel (Prolog bis Epilog) |
-| Entscheidungen | 24 | 115 (5 pro Kapitel) |
+| Entscheidungen | 23 (1–3 pro Kapitel, je nach Handlung) | 64 (2–4 pro Kapitel, je nach Handlung) |
 | Quizfragen | 10 | 16 |
-| Spielzeit | ca. 14 Minuten | ca. 40 Minuten |
+| Spielzeit | ca. 13 Minuten | ca. 29 Minuten |
 | Erfolge | 8 allgemeine | 12 eigene zum Buch |
 | Zugang | immer | erst nach einmal Durchspielen des normalen Spiels |
 
@@ -39,7 +39,7 @@ index.html             Normales Spiel: Gerüst aller Bildschirme (Menü, Szene, 
 vollversion.html       Vollversion: dasselbe Gerüst, lädt story-voll.json (<body data-story="…">)
 karte.html             Story-Karte: ganzer Aufbau mit Lösungen und Fallen (Spoiler!)
 story.json             Geschichte des normalen Spiels (12 Kapitel)
-story-voll.json        Geschichte der Vollversion (23 Kapitel × 5 Entscheidungen, eigene Erfolge)
+story-voll.json        Geschichte der Vollversion (23 Kapitel, 64 Entscheidungen, eigene Erfolge)
 STORY_FORMAT.md        Format der Story-Dateien + Prompt für Claude
 check-story.js         Prüft eine Story-Datei (Node.js, ohne Pakete)
 css/style.css          Aussehen; Farben und Schriften stehen oben als Variablen
@@ -49,7 +49,7 @@ js/sound.js            Eigene 8-Bit-Sounds (im Browser erzeugt, keine Audiodatei
 js/karte.js            Logik der Story-Karte
 js/story-validator.js  Prüfregeln – benutzt von App, Story-Karte UND check-story.js
 bilder/                12 animierte Szenenbilder (SVG, Feld "bild"), z. B. Ankunft, Höhle, Muh, Turm
-img/                   Eigene Pixel-Art: Hintergrund, Titelbild (Insel, Sonne, Mond), Erfolgs-Icons
+img/                   Eigene Pixel-Art: Spiel-Hintergrund (spiel-*.svg), Titelbild, Erfolgs-Icons
 fonts/                 Press Start 2P und VT323 (lokal, SIL Open Font License)
 apple-touch-icon.png   Icon, wenn man die Seite auf dem iPhone zum Home-Bildschirm hinzufügt
 .github/workflows/     Prüft beide Story-Dateien bei jedem Push und veröffentlicht die Seite
@@ -184,6 +184,9 @@ funktioniert sie im Unterordner `/Minecraft-Webgame/` genauso wie lokal.
 - **Tastatur am Laptop:** `1`–`9` wählt eine Antwort, im Quiz auch `A`–`D`.
 - **Sounds:** in `js/sound.js` (Tonfolgen in Hertz, Lautstärke in `VOLUME`). Im Startmenü
   lässt sich der Ton mit «Ton: an/aus» abschalten, die Einstellung wird gespeichert.
+- **Hintergrund im Spiel:** ein ruhiger Pixel-Nachthimmel mit Sternen und Inseln über dem Meer
+  (`img/spiel-sterne.svg`, `img/spiel-land.svg`, in der Vollversion `img/spiel-land-nacht.svg`).
+  Die Himmelsfarben stehen in `css/style.css` als `--sky`, die Pixelgrösse als `--bp`.
 - **Titelbild:** die Insel mit Erdhütte, Apfelbaum und Muh vor dem Abendmeer mit eckiger Sonne
   (`img/titel-*.svg`). Meer, Wellen und Wolken ziehen langsam vorbei, Tempo in
   `css/style.css` (`.sky__sea`, `.sky__waves`, `.sky__clouds`). Bei «Bewegung reduzieren» im
